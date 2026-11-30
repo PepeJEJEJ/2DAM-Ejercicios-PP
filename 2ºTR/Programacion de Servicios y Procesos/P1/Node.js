@@ -1,3 +1,5 @@
+// Instala Node.js desde la terminal: winget install OpenJS.NodeJS.LTS
+
 const nombre = "Juan";
 console.log(`Hola, ${nombre}! Esto lo ejecuta Node${process.version}`);
 for (let i = 0; i < 5; i++) {
