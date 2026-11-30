@@ -1,0 +1,7 @@
+const nombre = "Juan";
+console.log(`Hola, ${nombre}! Esto lo ejecuta Node${process.version}`);
+for (let i = 0; i < 5; i++) {
+    console.log(`Pieza: ${i} montada`);
+}
+
+console.log("hay Document?", typeof document);
