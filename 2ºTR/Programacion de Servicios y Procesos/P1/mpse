@@ -1,0 +1,5 @@
+npm create vite@latest taller-web
+
+cd taller-web
+
+npm run dev
