@@ -1,0 +1,114 @@
+/* Colores del estudio. RETO 2: cambia --marca por otro color y guarda */
+:root {
+  --marca: #d6362b;
+  --fondo: #f4efe6;
+  --tinta: #1d2330;
+}
+
+.estudio {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo);
+  color: var(--tinta);
+}
+
+/* Cabecera con «tetones» de ladrillo dibujados con un degradado */
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 32px;
+  background-color: var(--marca);
+  background-image: radial-gradient(circle at 12px 12px, rgb(255 255 255 / 0.18) 6px, transparent 7px);
+  background-size: 24px 24px;
+  color: white;
+}
+
+.cabecera h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.logo {
+  width: 40px;
+  height: 28px;
+  border-radius: 6px;
+  background: #ffcd03;
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.18);
+}
+
+.insignia {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.25);
+  font-size: 0.9rem;
+}
+
+/* Las tarjetas, en fila; si no caben, bajan a la línea siguiente */
+.contenido {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 32px;
+}
+
+.tarjeta {
+  flex: 1 1 320px;
+  padding: 24px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.08);
+}
+
+.tarjeta h2 {
+  margin-top: 0;
+}
+
+.pieza {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--marca);
+}
+
+.contador strong {
+  font-size: 1.6rem;
+}
+
+/* La barra de acciones: los botones en fila, con separación */
+.barra {
+  display: flex;
+  gap: 12px;
+}
+
+.barra button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--marca);
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.barra button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ruta li {
+  margin-bottom: 8px;
+}
+
+.pie {
+  padding: 16px 32px;
+  background: var(--tinta);
+  color: #c9d1e0;
+}
+
+.pie a {
+  color: #ffcd03;
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestor de Piezas 1.0 (web)</title>
+
+  <!-- CSS: el aspecto. Hace el papel del Look and Feel y del layout de Swing -->
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;          /* como FlowLayout: los elementos, en fila */
+      gap: 12px;
+      align-items: center;
+      padding: 24px;
+    }
+    button {
+      background: #d6362b;    /* RETO 1a: cambia el color */
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- HTML: la estructura. Cada etiqueta es un componente, como JLabel o JButton -->
+  <p id="etiqueta">Piezas: 0</p>
+  <button id="boton">Montar +1</button>
+  <!-- RETO 1b: añade aquí un botón «Desmontar −1» con id="desmontar" -->
+
+  <!-- JavaScript: el comportamiento. Va al final para que los elementos ya existan -->
+  <script>
+    let piezas = 0;
+    const etiqueta = document.getElementById("etiqueta");
+    const boton = document.getElementById("boton");
+
+    // Como boton.addActionListener(...) en Swing
+    boton.addEventListener("click", () => {
+      piezas++;
+      etiqueta.textContent = `Piezas: ${piezas}`;
+    });
+
+    // RETO 1b: el listener del botón «Desmontar −1»
+  </script>
+</body>
+</html>
