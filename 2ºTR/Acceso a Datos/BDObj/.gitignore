@@ -1,0 +1,10 @@
+/.vscode/
+/bin/
+/out/
+/data/
+/datos/
+/log/
+
+*.class
+*.odb
+*.odb$
