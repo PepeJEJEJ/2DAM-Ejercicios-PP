@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Brick · el juego · PSP02</title>
+<meta name="description" content="LEGO Network City · Developer Lab · PSP02 Sockets en Java. Juego offline: Java se ejecuta en la terminal del alumnado; el juego solo comprueba lo que se pega.">
+<style>
+:root{--bg:#0b0f19;--panel:#121829;--panel2:#1c2438;--line:#2d3752;--text:#e6edf3;--mute:#9aa4b8;--yellow:#ffcd03;--m1:#4dd0e1;--m2:#ffcd03;--m3:#f06292;--m4:#7ee787;--ok:#3fb950;--bad:#ff6b6b;--amb:#f0b429;--java:#f08a24;--sim:#a371f7;--font:"Bahnschrift","Segoe UI",system-ui,sans-serif;--mono:Consolas,"Cascadia Mono","Courier New",monospace;--zc:var(--m1)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.4}
+body{background-image:radial-gradient(circle at 12px 12px,#141b2d 5px,transparent 6px);background-size:24px 24px}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono);font-size:.92em;background:#070a12;border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+.hidden{display:none!important}
+#view{max-width:1180px;margin:0 auto;padding:12px 16px 40px}
+
+/* ---------- botones tipo ladrillo */
+.btn{position:relative;border:0;border-radius:9px;padding:11px 20px;font-family:var(--font);font-weight:700;font-size:17px;background:var(--yellow);color:#1a1400;box-shadow:0 5px 0 #a88600;transition:transform .08s,box-shadow .08s;margin-top:10px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 #a88600}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a88600}
+.btn:disabled{background:#3a4258;color:#7f89a0;box-shadow:0 5px 0 #262c3c;cursor:not-allowed;transform:none}
+.btn.ghost{background:var(--panel2);color:var(--text);box-shadow:0 5px 0 #0b0f19;border:2px solid var(--line)}
+.btn.go{display:block;margin:16px auto 4px}
+.prow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.prow .btn.go{margin:10px 0 0}
+
+/* ---------- HUD */
+#hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:8px 16px;background:#0b0f19ee;border-bottom:2px solid var(--line);backdrop-filter:blur(4px)}
+.brand{background:none;border:0;font-family:var(--font);font-size:20px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;padding:4px}
+.brand b{color:var(--yellow)}
+.bk{width:26px;height:16px;border-radius:3px;background:#e3000b;position:relative;box-shadow:inset 0 -3px 0 #0003}
+.bk::before,.bk::after{content:"";position:absolute;top:-5px;width:7px;height:5px;border-radius:2px 2px 0 0;background:#e3000b}
+.bk::before{left:4px}.bk::after{right:4px}
+.zps{display:flex;gap:10px;flex:1;justify-content:center}
+.zp{display:flex;align-items:center;gap:5px}.zp i{font-style:normal}
+.zbar{width:64px;height:9px;border-radius:5px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.zbar span{display:block;height:100%;background:var(--zc);transition:width .6s}
+.hr{display:flex;align-items:center;gap:6px;position:relative}
+.hr button{background:var(--panel2);border:2px solid var(--line);border-radius:9px;width:40px;height:38px;font-size:18px}
+.ptsw{font-family:var(--font);font-weight:700;font-size:19px;margin-right:6px;background:var(--panel);border:2px solid var(--yellow);border-radius:20px;padding:3px 12px}
+.plus{position:absolute;left:8px;top:30px;font-family:var(--font);font-weight:800;color:var(--yellow);animation:up 1.1s ease-out forwards;pointer-events:none;white-space:nowrap}
+@keyframes up{to{transform:translateY(-36px);opacity:0}}
+
+/* ---------- portada */
+.start{min-height:86vh;display:grid;place-items:center;gap:18px;text-align:center;padding-top:20px}
+.cast{display:flex;gap:18px;justify-content:center;align-items:flex-end}
+.cast .fig{width:84px;animation:bob 2.4s ease-in-out infinite}
+.cast .fig:nth-child(2){animation-delay:.3s;width:96px}.cast .fig:nth-child(3){animation-delay:.6s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.logo{font-family:var(--font);font-size:clamp(44px,8vw,86px);margin:8px 0 0;letter-spacing:.05em;line-height:1}
+.logo span{color:var(--m1);text-shadow:0 5px 0 #0e5560}.logo b{color:var(--yellow);text-shadow:0 5px 0 #8a6d00;margin-left:12px}
+.tag{color:var(--mute);margin:10px 0 0;font-size:18px}
+.startcard{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:22px;width:min(520px,94vw);display:flex;flex-direction:column;gap:10px}
+.inp{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#070a12;color:var(--text)}
+.inp:focus{outline:none;border-color:var(--yellow)}
+.inp.sm{font-size:16px;padding:8px 10px;width:auto;flex:1}
+textarea.inp{min-height:76px;resize:vertical}
+.honest{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:14px;color:var(--mute);margin-top:8px;border-top:1px dashed var(--line);padding-top:10px}
+
+/* ---------- mapa */
+.mapsvg{width:100%;height:auto;max-height:calc(100vh - 170px);display:block;margin:0 auto}
+.pl{font-family:var(--font);font-weight:700;font-size:20px;letter-spacing:.04em}
+.pls{font-size:13px;fill:#9aa4b8}
+.road1{fill:none;stroke:#2a3247;stroke-width:30;stroke-linejoin:round;stroke-linecap:round}
+.road2{fill:none;stroke:#ffcd0388;stroke-width:2.5;stroke-dasharray:10 12}
+.nd{cursor:pointer}.nd.lock{cursor:not-allowed}
+.nd:focus{outline:none}.nd:focus circle:not(.ring){stroke:#fff}
+.nd:hover circle:not(.ring){filter:brightness(1.15)}
+.nn{font-family:var(--font);font-weight:800;font-size:21px}
+.nl{font-size:13.5px;fill:#cfd7e6;font-weight:600;paint-order:stroke;stroke:#0b0f19;stroke-width:4px}
+.ring{fill:none;stroke-width:4;animation:pulse 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.35)}}
+.avatar{animation:hop 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes hop{50%{translate:0 -6px}}
+.nextbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;background:var(--panel);border:3px solid var(--zc);border-radius:16px;padding:10px 16px;margin-top:6px}
+.nextbar b{font-family:var(--font);font-size:21px}.nb1{color:var(--mute)}
+.nextbar .btn.go{margin:0}
+
+/* ---------- estación */
+.station{max-width:1000px;margin:0 auto}
+.sth{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-left:8px solid var(--zc);background:var(--panel);border-radius:14px;padding:10px 14px;margin-top:8px}
+.sth .back{margin:0;padding:8px 12px}
+.stt{flex:1;min-width:200px}.stt small{color:var(--mute)}.stt h2{margin:0;font-family:var(--font);font-size:27px}
+.badge{font-family:var(--font);font-weight:700;font-size:13.5px;padding:6px 10px;border-radius:8px;border:2px solid;white-space:nowrap}
+.b-java{color:var(--java);border-color:var(--java);background:#2a1806}
+.b-sim{color:var(--sim);border-color:var(--sim);background:#1d1430}
+.b-teo{color:var(--m1);border-color:var(--m1);background:#08262b}
+.b-demo{color:#9cdcfe;border-color:#3b6e8f;background:#0d1c27}
+.b-live{color:#ff7b72;border-color:#ff7b72;background:#2b0f10;animation:blink 1.6s infinite}
+.b-reto{color:var(--m4);border-color:var(--m4);background:#0f2614}
+.b-chk{color:var(--yellow);border-color:var(--yellow);background:#2a2205}
+@keyframes blink{50%{opacity:.6}}
+.dots{display:flex;gap:7px;justify-content:center;margin:12px 0}
+.dots span{width:30px;height:10px;border-radius:4px;background:var(--panel2);border:1px solid var(--line)}
+.dots span.d{background:var(--zc)}.dots span.c{background:#fff}
+.card{background:var(--panel);border:3px solid var(--line);border-top:6px solid var(--zc);border-radius:20px;padding:20px 22px 22px;min-height:300px}
+.card.in{animation:cin .35s ease-out}
+@keyframes cin{from{opacity:0;transform:translateY(14px)}}
+.stf{display:flex;justify-content:space-between;margin-top:6px}
+.stf .btn{font-size:14px;padding:7px 12px}
+.q{font-family:var(--font);font-size:24px;margin:6px 0 12px;line-height:1.2}
+.q.sm{font-size:19px}
+.big{font-size:22px;text-align:center;margin:10px 0}
+.lab{color:var(--mute);font-size:15px;margin:10px 0 6px;font-weight:600}
+.tip{color:#cfd7e6;background:#0d1c27;border-left:4px solid var(--m1);padding:8px 12px;border-radius:8px;font-size:15.5px}
+.note{background:#2a2205;border-left:4px solid var(--yellow);padding:8px 12px;border-radius:8px;margin:0 0 10px;font-weight:600}
+.warn{color:var(--amb);font-weight:600}
+.err{color:var(--bad);font-weight:600;margin:8px 0}
+.mute{color:var(--mute)}.amb{color:var(--amb)}
+.lvl{display:inline-block;background:#3a2a05;color:var(--yellow);border:1px solid var(--yellow);border-radius:20px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:6px}
+.lvl.optl{background:#1c2438;color:var(--mute);border-color:var(--line)}
+
+/* ---------- opciones */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.opts.small{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel2);border:3px solid var(--line);border-radius:14px;padding:14px;font-size:17.5px;font-weight:600;transition:transform .1s,border-color .15s}
+.opts.small .opt{padding:10px 12px;font-size:16px}
+.opt .ic{font-size:30px;line-height:1}.opts.small .opt .ic{font-size:24px}
+.opt:hover:not(:disabled){transform:translateY(-3px);border-color:var(--zc)}
+.opt.sel{border-color:var(--yellow);background:#2a2205}
+.opt.right{border-color:var(--ok);background:#0f2a17;box-shadow:0 0 0 3px #3fb95044}
+.opt.wrong{border-color:var(--bad);background:#2b1214;animation:shake .4s}
+.opt:disabled{opacity:.55;cursor:default}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.shake{animation:shake .4s}
+.fbx{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border-radius:14px;border:2px solid var(--ok);background:#0f2a17;animation:cin .3s}
+.fbx.meh{border-color:var(--amb);background:#2a2205}
+.fbx p{flex:1;margin:0;font-size:17.5px;min-width:200px}
+.fbi{font-size:28px}
+.fbx .btn.go{margin:0}
+
+/* ---------- unir, clasificar, ordenar */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.col{display:flex;flex-direction:column;gap:10px}
+.mt{background:var(--panel2);border:3px solid var(--line);border-radius:12px;padding:12px;font-weight:600;text-align:left;font-size:16.5px}
+.mt.r{font-family:var(--mono)}
+.mt.sel{border-color:var(--yellow);background:#2a2205}
+.mt.ok{border-color:var(--ok);background:#0f2a17;opacity:.85}
+.mt.wrong{border-color:var(--bad);animation:shake .4s}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;min-height:50px}
+.chip{background:var(--panel2);border:3px solid var(--line);border-radius:30px;padding:9px 15px;font-weight:600;font-size:16px}
+.chip.sel{border-color:var(--yellow);background:#2a2205}
+.chip.ok{border-color:var(--ok);background:#0f2a17;cursor:default}
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bucket{border:3px dashed var(--line);border-radius:16px;padding:10px;min-height:150px;cursor:pointer;transition:border-color .15s}
+.bucket:hover{border-color:var(--zc)}
+.bucket.wrong{border-color:var(--bad);animation:shake .4s}
+.bh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.bh .ic{font-size:28px}.bh b{font-family:var(--font);font-size:20px}.bh small{color:var(--mute)}
+.bin{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ans{min-height:56px;border:3px dashed var(--zc);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#070a12}
+.ans.lines,.pool.lines{flex-direction:column;align-items:stretch}
+.ans.ok{border-style:solid;border-color:var(--ok)}
+.tok{font-family:var(--mono);font-size:16px;background:#22304d;color:#e6edf3;border:2px solid #3c4f78;border-bottom-width:5px;border-radius:8px;padding:8px 12px;text-align:left;white-space:pre}
+.tok:hover:not(:disabled){border-color:var(--yellow)}
+.tok:disabled{opacity:.3}
+.tok.bad{border-color:var(--bad);background:#3a1418}
+.tok.sol{border-color:var(--ok);display:inline-block}
+.pool.lines .tok,.ans.lines .tok{white-space:pre-wrap}
+.conn{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.slot{min-width:130px;text-align:center;border:3px dashed var(--line);border-radius:12px;padding:8px;cursor:pointer;background:#070a12}
+.slot small{display:block;color:var(--mute);font-size:13px}.slot .sv{font-family:var(--mono);font-size:20px;font-weight:700}
+.slot.full{border-style:solid;border-color:var(--zc)}.slot.bad{border-color:var(--bad);animation:shake .4s}
+.ar{font-size:30px;color:var(--yellow)}
+
+/* ---------- terminales y pegar */
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:6px 0 10px}
+.term{background:#05070d;border:2px solid #2d3752;border-radius:10px;overflow:hidden;box-shadow:0 6px 18px #0006}
+.tbar{display:flex;align-items:center;gap:5px;background:#1c2438;padding:5px 10px;font-size:13px;color:var(--mute)}
+.tbar i{width:10px;height:10px;border-radius:50%;background:#ff5f56}.tbar i:nth-child(2){background:#ffbd2e}.tbar i:nth-child(3){background:#27c93f}
+.tbar span{margin-left:6px;font-weight:600}
+.tbody{font-family:var(--mono);font-size:16px;padding:11px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pr{color:#7ee787}.cmd{color:#fff;font-weight:700;flex:1}
+.cursor{animation:blink 1s steps(1) infinite;color:#fff}
+.cp{background:#1c2438;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:15px}
+.paste textarea{width:100%;min-height:86px;font-family:var(--mono);font-size:15px;background:#05070d;color:#d7f7d7;border:3px dashed var(--java);border-radius:12px;padding:10px;resize:vertical}
+.paste textarea:focus{outline:none;border-style:solid}
+.paste.done textarea{display:none}
+.said{display:flex;flex-direction:column;gap:4px;background:#05070d;border:2px solid var(--ok);border-radius:10px;padding:10px 12px}
+.said span{font-size:13px;color:var(--mute)}.said code{background:none;color:#d7f7d7;font-size:15.5px}
+.stuck{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- experimentos */
+.exphead{display:flex;align-items:center;gap:14px}
+.ecode{font-family:var(--font);font-weight:800;font-size:26px;background:var(--java);color:#1a0f00;border-radius:10px;padding:6px 12px;box-shadow:0 5px 0 #8a4c0c}
+.rev{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;margin-top:12px;animation:cin .3s}
+.rv{flex:1;min-width:200px;background:var(--panel2);border-radius:12px;padding:10px 12px;border:2px solid var(--line)}
+.rv span{display:block;color:var(--mute);font-size:13px}.rv b{font-size:17px}
+.rev.good .rv:first-child{border-color:var(--ok)}
+.rvm{font-family:var(--font);font-weight:800;font-size:26px;display:grid;place-items:center;padding:0 10px}
+
+/* ---------- tarjetas, varios */
+.items{display:flex;flex-direction:column;gap:8px}
+.item{border:2px solid var(--line);border-radius:12px;background:var(--panel2)}
+.item.ok{border-color:var(--ok)}.item.skipped{border-color:var(--amb)}
+.ihead{width:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:none;border:0;padding:10px 12px;text-align:left;font-weight:600}
+.ihead small{color:var(--mute)}
+.ist{font-size:20px;width:24px;text-align:center}
+.hres{margin-left:auto;font-weight:700;font-size:15px;background:#05070d;border:1px solid var(--line);border-radius:20px;padding:3px 12px}
+.item.ok .ist{color:var(--ok)}
+.ibody{padding:0 12px 12px}
+.msbar{position:relative;height:22px;background:#05070d;border-radius:6px;margin:8px 0;overflow:hidden}
+.msbar span{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--amb),var(--bad))}
+.msbar b{position:absolute;right:8px;top:1px;font-family:var(--mono);font-size:14px}
+.pv{display:inline-block;margin:6px 0;font-weight:700}.pv.good{color:var(--ok)}
+.why{margin:6px 0;color:#cfd7e6}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ccard{background:var(--panel2);border:3px solid var(--zc);border-radius:16px;padding:14px;text-align:center;opacity:0;animation:pop .5s ease-out forwards}
+.ccard .ic{font-size:40px}.ccard b{display:block;font-family:var(--mono);font-size:19px;margin:6px 0}.ccard p{margin:0;color:#cfd7e6}
+@keyframes pop{from{opacity:0;transform:scale(.7) rotate(-4deg)}to{opacity:1;transform:none}}
+.hints{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.hint{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hint button{background:#2a2205;border:2px solid var(--yellow);color:var(--yellow);border-radius:10px;padding:6px 12px;font-weight:700}
+.hint p{display:none;margin:0;font-size:16.5px}
+.hint.open p{display:block}.hint.open button{opacity:.5}
+.codehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.file{font-family:var(--mono);background:#05070d;border:2px solid var(--line);border-radius:8px;padding:4px 10px;font-size:15px}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.lvcard{background:var(--panel2);border:3px solid var(--line);border-radius:16px;padding:16px;text-align:left}
+.lvcard:hover{border-color:var(--zc);transform:translateY(-3px)}
+.lvcard .ic{font-size:36px}.lvcard b{display:block;font-family:var(--font);font-size:20px;margin:4px 0}.lvcard p{margin:0;color:#cfd7e6;font-size:15.5px}
+.design{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.dq{margin-bottom:10px;padding:8px;border-radius:12px;border:2px solid transparent}
+.dq b{display:block;margin-bottom:6px}.dq .chip{margin:0 6px 6px 0;font-size:14.5px;padding:7px 11px}
+.dq.bad{border-color:var(--bad);background:#2b1214}
+.checks{display:flex;flex-direction:column;gap:10px}
+.ck{display:flex;align-items:center;gap:12px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px;font-weight:600;cursor:pointer}
+.ck input{width:24px;height:24px;accent-color:var(--ok)}
+.sema{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.light{background:var(--panel2);border:3px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.light span{font-size:46px}.light b{font-family:var(--font);font-size:20px}.light small{color:var(--mute)}
+.light.sel.v{border-color:var(--ok);background:#0f2a17}.light.sel.a{border-color:var(--amb);background:#2a2205}.light.sel.r{border-color:var(--bad);background:#2b1214}
+.big2{font-size:21px;text-align:center}.ok2{text-align:center;color:var(--ok);font-weight:700}
+.recap{display:flex;flex-direction:column;gap:8px}
+.rc{background:var(--panel2);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.bigdata{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.bigdata div{background:#05070d;border:2px solid var(--zc);border-radius:14px;padding:10px;text-align:center}
+.bigdata span{display:block;color:var(--mute);font-size:14px}.bigdata b{display:block;font-family:var(--mono);font-size:26px;color:var(--yellow)}.bigdata small{color:var(--mute)}
+.dgrid{display:flex;flex-direction:column;gap:8px}
+.drow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border-radius:12px;padding:8px 10px}
+.drow code{min-width:240px;font-size:16px}
+.dch{display:flex;gap:6px;flex-wrap:wrap}.dch .chip{font-size:14.5px;padding:6px 10px}
+.dinah{display:flex;align-items:center;gap:12px}.dinah .fig{width:54px}
+.dt{width:100%;border-collapse:collapse;margin-top:10px;font-size:15.5px}
+.dt th,.dt td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+.dt th{color:var(--mute);font-weight:600}.dt tr.g td{background:#0f2a1766}
+.tk{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.seen{display:flex;align-items:center;gap:10px;margin-top:10px}
+
+/* ---------- arte */
+.art{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 10px;flex-wrap:wrap}
+.who{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.who .fig{width:70px}.who b{font-family:var(--font);font-size:18px}.who small{color:var(--mute);font-size:13px}
+.dospc .gap{flex:0 1 220px;height:6px;border-top:5px dashed var(--yellow);position:relative;margin:0 8px}
+.dospc .gap span{position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-family:var(--font);font-size:40px;font-weight:800;color:var(--yellow);animation:bob 1.4s infinite}
+.terms2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.portbar{flex-direction:column;align-items:stretch;position:relative;padding-top:42px;width:100%}
+.pb{display:flex;height:22px;border-radius:8px;overflow:hidden;border:2px solid var(--line)}
+.pb1{background:#5b6680}.pb2{background:#2f7beb}.pb3{background:var(--m4)}
+.pbm{position:absolute;top:0;transform:translateX(-50%);font-family:var(--mono);color:var(--yellow);text-align:center;line-height:1.1;animation:drop .7s ease-out}
+.pbm b{display:block;font-size:20px}
+@keyframes drop{from{transform:translate(-50%,-20px);opacity:0}}
+.pbl{display:grid;grid-template-columns:1.6fr 73.4fr 25fr;font-size:12.5px;color:var(--mute);margin-top:4px}
+.pbl span:last-child{color:var(--m4);font-weight:700}
+.reloj .hg{font-size:64px;animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reloj .cnt{font-family:var(--mono);font-size:30px;color:var(--bad);font-weight:800}
+.pipes{width:min(340px,60vw)}
+.pipes text{fill:#cfd7e6;font-size:14px;font-family:var(--mono)}
+.flow{stroke-dasharray:16 10;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.art.big{font-size:70px}
+.dead .dl{text-align:center}.dlt{font-family:var(--mono);font-size:28px;font-weight:800;color:var(--amb)}.dlt.boom{color:var(--bad);animation:pop .4s}
+.dlb{font-size:30px}
+.b26{flex-direction:column}.b26 p{margin:4px 0;text-align:center}
+.tiles{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tile{font-family:var(--mono);font-weight:800;font-size:20px;background:#22304d;border:2px solid #3c4f78;border-bottom-width:6px;border-radius:8px;padding:8px 10px;min-width:54px;text-align:center;display:inline-flex;flex-direction:column;align-items:center}
+.tile small{font-size:12px;color:var(--yellow);min-height:14px;font-family:"Segoe UI",sans-serif}
+.tile.hl,.tile.on{border-color:var(--yellow);background:#3a2a05}
+.brow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.brow>code{min-width:170px}
+.eq{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:10px 0}
+.box{background:var(--panel2);border:3px solid var(--line);border-radius:14px;padding:12px 18px;text-align:center;min-width:170px;transition:all .3s}
+.box small{display:block;color:var(--mute)}.box b{display:block;font-family:var(--mono);font-size:28px}.box .addr{font-family:var(--mono);color:var(--m1)}
+.box.hla .addr{color:var(--bad);font-size:20px;font-weight:800}.box.hlt b{color:var(--ok)}
+.vs{font-family:var(--mono);font-size:26px;font-weight:800;color:var(--yellow);min-width:70px;text-align:center}
+.r{font-size:18px;font-weight:600;text-align:center}.r.ok{color:var(--ok)}.r.bad{color:var(--bad)}.r.warn{color:var(--amb)}
+.bubble{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.sb{background:#fff;color:#111;border-radius:18px;padding:10px 16px;font-weight:700;font-size:18px;position:relative;animation:slide 1.2s ease-out}
+@keyframes slide{from{transform:translateX(-120px);opacity:0}}
+.proto{background:#05070d;border:2px solid var(--line);border-radius:14px;padding:10px 14px;position:relative}
+.phd{display:grid;grid-template-columns:90px 1fr 90px;align-items:end}.phd .fig{width:44px}.phd b{font-size:15px}
+.pr2{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;min-height:48px;position:relative}
+.pr2::before,.pr2::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #3c4f78}
+.pr2::before{left:45px}.pr2::after{right:45px}
+.pn{grid-column:1;justify-self:start;background:var(--zc);color:#111;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-weight:800;font-size:14px;z-index:1}
+.arw{grid-column:2;position:relative;height:4px;background:var(--yellow);margin:0 -45px;border-radius:2px}
+.arw::after{content:"";position:absolute;top:-7px;border:9px solid transparent}
+.c2s .arw::after{right:-4px;border-left:14px solid var(--yellow);border-right:0}
+.s2c .arw{background:var(--m1)}.s2c .arw::after{left:-4px;border-right:14px solid var(--m1);border-left:0}
+.dato{position:absolute;left:50%;transform:translateX(-50%);top:-24px;font-weight:700;font-size:15px;white-space:nowrap}
+.met{position:absolute;left:50%;transform:translateX(-50%);top:7px;font-family:var(--mono);font-size:12.5px;color:var(--mute);white-space:nowrap}
+.pr2.inloop{background:#ffcd030d;border-left:4px solid var(--yellow)}
+.loopnote{text-align:center;color:var(--yellow);font-weight:700;margin-top:6px}
+
+/* ---------- simulación */
+.simtag{background:#1d1430;border:2px dashed var(--sim);color:var(--sim);border-radius:10px;padding:8px 12px;font-family:var(--font);font-weight:700;text-align:center;margin-bottom:10px}
+.simstage{display:flex;align-items:center;gap:10px}
+.road{flex:1;position:relative;height:90px}
+.lane{position:absolute;left:0;right:0;top:34px;height:30px;border-top:3px dashed #3c4f78;border-bottom:3px dashed #3c4f78}
+.pkt{position:absolute;top:-1px;width:90px;text-align:center;font-family:var(--mono);font-weight:800;font-size:15px;background:var(--yellow);color:#111;border-radius:6px;padding:4px 0;box-shadow:0 4px 0 #a88600}
+.pkt.g{background:var(--ok);box-shadow:0 4px 0 #1d6d2c}.pkt.bad{background:var(--bad);box-shadow:0 4px 0 #8f2b2b}
+.pkt.arr{opacity:.35}
+.timer{position:absolute;top:0;left:50%;transform:translateX(-50%);font-family:var(--mono);font-weight:800;color:var(--amb);font-size:20px}
+.simres{min-height:54px;display:grid;place-items:center}
+.scen{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* ---------- final */
+.evb{display:flex;flex-direction:column;gap:8px}
+.evr{background:var(--panel2);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.evh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;grid-column:1}
+.evh small{color:var(--mute)}.evn{font-family:var(--mono);color:var(--yellow)}
+.evl{grid-column:1;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.evl code{font-size:13px}
+.evs{grid-column:2;grid-row:1/3;display:flex;gap:4px;align-items:center}
+.dot{background:none;border:2px solid transparent;border-radius:50%;font-size:22px;padding:2px;opacity:.45}
+.dot.sel{opacity:1;border-color:#fff}
+.trophy{text-align:center}.tr{font-size:110px;animation:bob 2s infinite}
+.trophy h2{font-family:var(--font);font-size:30px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bdg{background:#2a2205;border:2px solid var(--yellow);border-radius:20px;padding:5px 12px;font-weight:700}
+
+/* ---------- ventanas */
+#modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:50;padding:16px}
+#modal.show{display:grid}
+.mbox{position:relative;background:var(--panel);border:3px solid var(--yellow);border-radius:20px;padding:22px;width:min(560px,96vw);max-height:92vh;overflow:auto;animation:pop .3s}
+#modal.wide .mbox{width:min(980px,96vw)}
+.mbox h2{font-family:var(--font);margin:0 0 10px}
+.mx{position:absolute;right:12px;top:10px;background:none;border:0;font-size:22px;color:var(--mute)}
+.done{text-align:center}.dn{font-size:64px;animation:pop .5s}.newb{font-size:19px;color:var(--yellow)}
+.sosg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.sosc{background:var(--panel2);border-radius:12px;padding:10px 12px}.sosc .ic{font-size:26px}.sosc b{display:block;font-family:var(--mono);margin:4px 0}.sosc p{margin:0;font-size:15px;color:#cfd7e6}
+.howrun{margin-top:12px;background:#0d1c27;border-left:4px solid var(--m1);padding:10px 12px;border-radius:8px}
+#toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-30px);background:#05070d;border:2px solid var(--yellow);border-radius:14px;padding:10px 18px;font-weight:700;z-index:60;opacity:0;transition:all .3s;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+.cf{position:fixed;top:-20px;width:14px;height:9px;border-radius:2px;z-index:70;pointer-events:none}
+
+@media (max-width:760px){
+  #hud{flex-wrap:wrap;gap:6px}.zps{order:3;width:100%}.zbar{width:44px}
+  .match,.buckets,.design,.sema,.scen,.bigdata,.terms2{grid-template-columns:1fr}
+  .q{font-size:21px}.stt h2{font-size:22px}
+  .simstage .fig{width:44px}.pkt{width:70px;font-size:13px}
+  .drow code{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="hud" class="hidden"></div>
+<main id="view"><p style="padding:20px">Cargando Connect Brick…</p></main>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">Este juego necesita JavaScript activado.</p></noscript>
+<script>
+/* ---- validators.js ---- */
+/* Connect Brick · el juego · comprobaciones de lo que el alumnado PEGA desde su terminal.
+   El juego NO ejecuta Java: solo reconoce el texto que produce el Java real de cada alumno.
+   Las expresiones evitan las letras con tilde (la consola puede mostrarlas mal). */
+(function (g) {
+  'use strict';
+
+  const RX = {
+    listening: /(Escuchando|Esperando)\s+en\s+el\s+puerto\s+(\d+)|acceso en el puerto\s+(\d+)|Quiz Brick en el puerto\s+(\d+)/i,
+    srvconn: /Cliente conectado desde\s+(\S+)/i,
+    cliconn: /Conectada en\s+(\d+)\s*ms/i,
+    remote: /Extremo remoto:\s*(\S+)/i,
+    refused: /ConnectException(?![^\n]*timed out)/i,
+    ctoOS: /ConnectException[^\n]*timed out/i,
+    bind: /BindException|Address already in use/i,
+    sto: /connect timed out/i,
+    readto: /Read timed out|no ha escrito nada|nadie ha escrito/i,
+    unknown: /UnknownHostException/i,
+    eof: /EOFException/i,
+    sockexc: /SocketException/i,
+    pending: /PENDIENTE/,
+    said: /El cliente dice:[ \t]*([^\r\n]*)/i,
+    ms: /tras\s+(\d+)\s*ms/i,
+    loginOk: /acceso correcto/i,
+    loginBadPass: /contrase\S{1,2}a incorrecta/i,
+    loginNoUser: /usuario no existe/i,
+    tries: /Sin m\S{1,2}s intentos/i,
+    perm: /BORRAR|SESION_ADMIN|SESION_USUARIO|permiso/i,
+    quizSrv: /Concursante\s+\d+[^\n]*->\s*(acierto|fallo)/i,
+    quizCli: /\b(IN)?CORRECTO\b/,
+    ipv4: /\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/,
+    javaMissing: /no se reconoce como (un )?comando|is not recognized as (an internal|the name)|command not found|no se reconoce como nombre/i,
+    wrongDir: /file not found|could not find or load main class|no se ha encontrado o cargado la clase|NoSuchFileException|no se encuentra el archivo|cannot find the file/i,
+    compileErr: /\.java:\d+:\s*error|compilation failed|cannot find symbol|no se puede encontrar el s\S{1,2}mbolo/i
+  };
+
+  const HINT = {
+    javaMissing: 'Java no está en el PATH: usa el botón ▶ de tu IDE o avisa al profe.',
+    wrongDir: 'No encuentra el archivo: haz cd a la carpeta de la pieza (01_connect, 02_chat…).',
+    compileErr: 'Error de compilación: lee el número de línea que indica (Archivo.java:NN).',
+    bind: 'Puerto ocupado: ya hay un servidor abierto. Páralo con Ctrl+C.',
+    ctoOS: 'Timed out tras ~20 s: te falta el TODO 1.3 (connect con tiempo máximo).',
+    refused: 'Connection refused: nadie escucha ahí. ¿Servidor arrancado? ¿Mismo puerto?',
+    sto: 'Connect timed out: nadie contestó a tiempo.',
+    readto: 'Read timed out: alguien esperaba leer y nadie escribió.',
+    eof: 'EOFException: el otro cerró sin enviar.',
+    sockexc: 'SocketException: el otro cortó la conexión.',
+    unknown: 'UnknownHostException: ese nombre no existe.',
+    pending: 'Sale PENDIENTE: completa el TODO y guarda el archivo.'
+  };
+  const ORDER = ['javaMissing', 'wrongDir', 'compileErr', 'pending', 'bind', 'ctoOS', 'refused', 'sto', 'readto', 'eof', 'sockexc', 'unknown'];
+
+  function classify(text) {
+    const t = String(text || '');
+    const c = {};
+    for (const k in RX) { const m = t.match(RX[k]); if (m) c[k] = m; }
+    return c;
+  }
+
+  function lineOf(text, rx) {
+    const lines = String(text || '').split(/\r?\n/);
+    for (const l of lines) if (rx.test(l)) return l.trim();
+    return lines.map(s => s.trim()).filter(Boolean)[0] || '';
+  }
+
+  function splitHostPort(s) {
+    s = String(s || '').replace(/[.,;]+$/, '');
+    const i = s.lastIndexOf(':');
+    if (i < 0) return { ip: s, port: NaN };
+    return { ip: s.slice(0, i).replace(/^\/|^\[|\]$/g, ''), port: parseInt(s.slice(i + 1), 10) };
+  }
+
+  function isLoop(ip) { return /^127\./.test(ip) || ip === '::1' || /^0:0:0:0:0:0:0:1/.test(ip) || ip === 'localhost'; }
+  function isPrivate(ip) {
+    const m = String(ip).match(RX.ipv4); if (!m) return false;
+    const a = +m[1], b = +m[2];
+    return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+  }
+
+  function problem(c) {
+    for (const k of ORDER) if (c[k]) return HINT[k];
+    return null;
+  }
+
+  function fail(c, extra) {
+    return { ok: false, msg: extra || problem(c) || 'Eso no parece la salida de este paso. Mira el paso de arriba ☝️' };
+  }
+
+  /* Cada comprobación devuelve {ok, msg?, warn?, data?, line?}. */
+  const EXPECT = {
+    listening(t, c) {
+      if (c.listening) return { ok: true, line: lineOf(t, RX.listening) };
+      return fail(c);
+    },
+    srvconn(t, c) {
+      if (!c.srvconn) {
+        if (c.cliconn) return fail(c, 'Eso es la salida de Clío. Pega la línea de SERVO (terminal 1).');
+        return fail(c);
+      }
+      const hp = splitHostPort(c.srvconn[1]);
+      if (!(hp.port > 0 && hp.port < 65536)) return fail(c, 'No veo el puerto al final de la línea (…:NNNNN).');
+      return { ok: true, line: lineOf(t, RX.srvconn), data: { ip: hp.ip, port: hp.port } };
+    },
+    refused(t, c) {
+      if (c.refused && !c.ctoOS) return { ok: true, line: lineOf(t, RX.refused), data: { ms: c.ms ? +c.ms[1] : null } };
+      if (c.cliconn) return fail(c, '¡Ha conectado! ¿Había un servidor esperando? Repite el experimento tal como dice.');
+      return fail(c);
+    },
+    bind(t, c) {
+      if (c.bind) return { ok: true, line: lineOf(t, RX.bind) };
+      if (c.listening) return fail(c, 'Esa es la línea del PRIMER servidor. Pega la del segundo.');
+      return fail(c);
+    },
+    pending(t, c) {
+      if (c.pending) return { ok: true, line: lineOf(t, RX.pending) };
+      const dnsLine = /^\s*(localhost|127\.0\.0\.1|example\.com|biblioteca\.networkcity\.test)\s*->/m;
+      if (dnsLine.test(t)) return { ok: true, line: lineOf(t, dnsLine), warn: 'Ya lo tenías completado. ¡Bien!' };
+      return fail(c);
+    },
+    anyip(t, c) {
+      if (c.pending) return fail(c);
+      if (c.ipv4 || /[0-9a-f]{1,4}(:[0-9a-f]{0,4}){2,}/i.test(t)) return { ok: true, line: lineOf(t, /\d+\.\d+\.\d+\.\d+|:/) };
+      return fail(c, 'No veo ninguna IP. ¿Has usado getHostAddress()?');
+    },
+    cliconn(t, c) {
+      if (c.cliconn) return { ok: true, line: lineOf(t, RX.cliconn), data: { ms: +c.cliconn[1] } };
+      return fail(c);
+    },
+    privconn(t, c) {
+      if (!c.cliconn) return fail(c);
+      const r = c.remote ? splitHostPort(c.remote[1]).ip : '';
+      if (r && isLoop(r)) return fail(c, 'Eso es localhost (127.0.0.1). Pon en HOST tu IPv4 de ipconfig.');
+      return { ok: true, line: lineOf(t, c.remote ? RX.remote : RX.cliconn), data: { privIp: r } };
+    },
+    sto(t, c) {
+      const ms = c.ms ? +c.ms[1] : null;
+      if (c.sto) return { ok: true, line: lineOf(t, RX.sto), data: { ms192: ms } };
+      if (c.ctoOS) return fail(c, HINT.ctoOS);
+      if (c.refused) return fail(c, '¿Seguro que HOST es "192.0.2.1"? Ahí no debería responder nadie.');
+      return fail(c);
+    },
+    unknown(t, c) {
+      if (c.unknown) return { ok: true, line: lineOf(t, RX.unknown) };
+      return fail(c);
+    },
+    peer(t, c) {
+      if (c.cliconn) {
+        const r = c.remote ? splitHostPort(c.remote[1]).ip : '';
+        if (r && isLoop(r)) return fail(c, 'Eso es tu propio PC. Pon en HOST la IP de tu compañero/a.');
+        return { ok: true, line: lineOf(t, c.remote ? RX.remote : RX.cliconn) };
+      }
+      if (c.sto || c.ctoOS) return { ok: true, warn: '🛡️ Timed out: seguramente su cortafuegos lo descarta. NO lo toques: cuenta como hecho.', line: lineOf(t, /timed out/i) };
+      if (c.refused) return fail(c, 'Refused: su servidor no estaba esperando. Que lo arranque y repetís.');
+      return fail(c);
+    },
+    chatTpl(t, c) {
+      if (c.pending && /Servo/.test(t)) return fail(c, 'Tu servidor dice PENDIENTE: completa los TODO 1 y 2 del directo.');
+      if (c.sockexc || c.eof || c.readto) return { ok: true, line: lineOf(t, /SocketException|EOFException|timed out|escrito/i) };
+      return fail(c);
+    },
+    chat21(t, c) {
+      if (c.said) {
+        const said = c.said[1].trim();
+        if (!said) return fail(c, 'Llega vacío. ¿Has enviado con writeUTF?');
+        return { ok: true, line: lineOf(t, RX.said), data: { said } };
+      }
+      if (/Servo dice/i.test(t)) return fail(c, 'Esa es la línea de Clío. Pega la de SERVO («El cliente dice: …»).');
+      return fail(c);
+    },
+    readto(t, c) {
+      if (c.readto) return { ok: true, line: lineOf(t, RX.readto) };
+      if (c.said) return fail(c, 'Ha funcionado normal: ¿pusiste el readUTF ANTES del writeUTF en el servidor?');
+      return fail(c);
+    },
+    empty(t, c) {
+      if (c.said && !c.said[1].trim()) return { ok: true, line: lineOf(t, RX.said) };
+      if (c.said) return fail(c, 'Servo ha recibido texto. ¿Cambiaste el writeUTF por writeInt(2026)?');
+      return fail(c);
+    },
+    eof(t, c) {
+      if (c.eof) return { ok: true, line: lineOf(t, RX.eof) };
+      if (c.said) return fail(c, 'Servo ha recibido la respuesta: ¿comentaste el writeUTF del cliente?');
+      return fail(c);
+    },
+    r22(t, c, ctx) {
+      const lvl = (ctx && ctx.level) || 0;
+      if (c.pending) return fail(c);
+      const rxs = [/Eco|recibido|caracteres/i, /ADI\S{1,2}S|Eco\s*\d/i, /FIN|terminad/i];
+      if (rxs[lvl].test(t)) return { ok: true, line: lineOf(t, rxs[lvl]) };
+      const p = problem(c);
+      if (p) return { ok: false, msg: p };
+      if (t.trim().length > 6) return { ok: true, warn: 'No reconozco la línea, pero si funciona y respeta tu protocolo, ¡adelante!', line: lineOf(t, /./) };
+      return fail(c);
+    },
+    loginOk(t, c) {
+      if (c.loginOk) return { ok: true, line: lineOf(t, RX.loginOk) };
+      if (c.loginNoUser) return fail(c, '«No existe» con clio: ¿== en buscar()? ¿mayúsculas?');
+      return fail(c);
+    },
+    loginBadPass(t, c) {
+      if (c.loginBadPass) return { ok: true, line: lineOf(t, RX.loginBadPass) };
+      if (c.loginOk) return fail(c, 'Ha entrado: revisa la comprobación de la contraseña (¿equals?).');
+      return fail(c);
+    },
+    loginNoUser(t, c) {
+      if (c.loginNoUser) return { ok: true, line: lineOf(t, RX.loginNoUser) };
+      if (c.loginOk) return fail(c, 'Ha entrado: ¿seguro que escribiste ese usuario? ¿buscar() usa equals?');
+      return fail(c);
+    },
+    tries(t, c) {
+      if (c.tries) return { ok: true, line: lineOf(t, RX.tries) };
+      return fail(c);
+    },
+    perm(t, c) {
+      if (c.perm && !c.pending) return { ok: true, line: lineOf(t, RX.perm) };
+      return fail(c);
+    },
+    quiz(t, c) {
+      if (c.quizSrv) return { ok: true, line: lineOf(t, RX.quizSrv), data: { quiz: c.quizSrv[1].toLowerCase() } };
+      if (c.quizCli) return { ok: true, line: lineOf(t, RX.quizCli), data: { quiz: /INCORRECTO/.test(t) ? 'fallo' : 'acierto' } };
+      return fail(c);
+    },
+    quiz2(t, c) {
+      if (c.readto) return { ok: true, line: lineOf(t, RX.readto), warn: 'Esperó su turno… y se cansó a los 10 s.' };
+      if (c.quizCli || /\?/.test(t)) return { ok: true, line: lineOf(t, /\?|CORRECTO/), warn: 'Le atendieron cuando terminó el primero: uno detrás de otro.' };
+      return fail(c);
+    }
+  };
+
+  function check(kind, text, ctx) {
+    const t = String(text || '');
+    if (!t.trim()) return { ok: false, msg: 'Pega aquí lo que sale en TU terminal (Ctrl+V).' };
+    const c = classify(t);
+    const f = EXPECT[kind];
+    if (!f) return { ok: false, msg: 'Comprobación desconocida: ' + kind };
+    const r = f(t, c, ctx || {});
+    if (r.ok && !r.line) r.line = lineOf(t, /./);
+    return r;
+  }
+
+  /* DNS Brick: interpreta la salida completa (5 nombres). */
+  const DNS_NAMES = ['localhost', '127.0.0.1', 'example.com', 'example.com', 'biblioteca.networkcity.test'];
+  function dns(text) {
+    const lines = String(text || '').split(/\r?\n/).filter(l => /->/.test(l));
+    const rows = []; let from = 0;
+    for (const n of DNS_NAMES) {
+      let idx = -1;
+      for (let i = from; i < lines.length; i++) if (lines[i].trim().toLowerCase().startsWith(n)) { idx = i; break; }
+      if (idx < 0) { rows.push(null); continue; }
+      from = idx + 1;
+      const rhs = lines[idx].split('->').slice(1).join('->');
+      const msM = rhs.match(/(\d+)\s*ms/);
+      let kind = 'otro', ip = '';
+      const ipM = rhs.match(RX.ipv4) || rhs.match(/([0-9a-f]{0,4}:){2,}[0-9a-f]{0,4}/i);
+      if (/PENDIENTE/.test(rhs)) kind = 'pend';
+      else if (/UnknownHost|NO SE PUEDE/i.test(rhs)) kind = 'unk';
+      else if (ipM) { ip = ipM[0]; kind = isLoop(ip) ? 'loop' : 'inet'; }
+      rows.push({ name: n, kind, ip, ms: msM ? +msM[1] : null, line: lines[idx].trim() });
+    }
+    const got = rows.filter(Boolean);
+    if (!got.length) return { ok: false, msg: 'No veo líneas «nombre -> …». Pega TODA la salida de DnsBrick.', rows };
+    if (got.some(r => r.kind === 'pend')) return { ok: false, msg: HINT.pending, rows };
+    if (got.length < 4) return { ok: false, msg: 'Faltan nombres: pega TODA la salida (5 líneas).', rows };
+    if (rows[0] && rows[0].kind !== 'loop') return { ok: false, msg: 'localhost debería dar 127.0.0.1. ¿Usas getHostAddress()?', rows };
+    if (rows[4] && rows[4].kind !== 'unk') return { ok: false, msg: 'biblioteca.networkcity.test no puede existir: ¿qué hace tu catch?', rows };
+    return { ok: true, rows, line: rows[4] ? rows[4].line : got[0].line };
+  }
+
+  g.CBV = { check, classify, dns, isLoop, isPrivate, splitHostPort, HINT };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ---- data.js ---- */
+/* Connect Brick · el juego · contenido (mismo orden y horas que la guía docente de PSP02).
+   Badges: java = se ejecuta Java real en la terminal del alumno · sim = simulación (no es Java). */
+const ZONES = {
+  c: { name: 'Connect', color: '#4dd0e1', icon: '🔌', sub: 'Puerto 6000 · 01_connect' },
+  h: { name: 'Chat', color: '#ffcd03', icon: '💬', sub: 'Flujos · 02_chat' },
+  s: { name: 'Service', color: '#f06292', icon: '🔐', sub: 'Acceso y Quiz · 03_login · 04_quiz' },
+  f: { name: 'Torre', color: '#7ee787', icon: '🏆', sub: 'Enséñalo funcionando' }
+};
+
+const PRED3 = [['✅', 'Conecta'], ['⚡', 'Error al instante'], ['⏳', 'Espera… y error']];
+const LOGIN3 = [['✅', 'OK: acceso correcto'], ['❌', 'ERROR: el usuario no existe'], ['🔑', 'ERROR: contraseña incorrecta']];
+
+const STATIONS = [
+  /* ===================== ZONA 1 · CONNECT ===================== */
+  { id: 'c1', z: 'c', t: 'Clío busca a Servo', short: 'El problema', time: '08:30', badge: 'demo', steps: [
+    { type: 'scene', art: 'dospc', text: 'Dos programas. Dos PC. Ninguna memoria compartida.', btn: '¿Cómo se encuentran? ▶' },
+    { type: 'choice', q: '¿Qué necesita Clío para llegar a Servo?', opts: [['🏠', 'IP + puerto'], ['👤', 'Nombre de usuario'], ['🏷️', 'Dirección MAC'], ['🔑', 'Contraseña']], ok: 0, why: 'IP = qué equipo. Puerto = qué programa.' },
+    { type: 'match', q: 'Cada pregunta tiene su clase Java', pairs: [['📖 ¿Qué IP tiene ese nombre?', 'InetAddress'], ['🚪 ¿Quién espera en un puerto?', 'ServerSocket'], ['📞 ¿Quién llama a la puerta?', 'Socket']] }
+  ] },
+
+  { id: 'c2', z: 'c', t: 'Enciende a Servo', short: '1.1 Ejecuta', time: '08:36', badge: 'java', badgeName: 'Primer socket', badgeIcon: '🔌', steps: [
+    { type: 'scene', art: 'terminales', text: 'Abre 2 terminales en la carpeta 01_connect.', tip: 'Truco: abre la carpeta en el Explorador, escribe cmd en la barra de direcciones y pulsa Enter.', btn: 'Las tengo ▶' },
+    { type: 'run', cmds: [[1, '01_connect', 'java ConnectServidor.java', 'Servo · no la cierres']], ask: 'Pega la primera línea de Servo', expect: 'listening', ok: '¡Servo escucha en la puerta 6000! 🚪', ev: 'Servo escuchando' },
+    { type: 'choice', q: 'Servo no termina. ¿Por qué?', opts: [['⏳', 'accept() espera a un cliente'], ['🥶', 'Se ha colgado'], ['🌐', 'Le falta Internet']], ok: 0, why: 'accept() bloquea: se queda en esa línea hasta que llega alguien.' },
+    { type: 'run', cmds: [[2, '01_connect', 'java ConnectCliente.java', 'Clío']], ask: 'Pega la línea de Servo «Cliente conectado desde…»', expect: 'srvconn', ok: 'Clío ha entrado desde el puerto {port} 🎉', ev: 'Conexión 1.1' },
+    { type: 'choice', art: 'portbar', q: '¿Quién eligió el puerto {port}?', opts: [['💻', 'El sistema operativo de Clío'], ['🖥️', 'Servo'], ['⌨️', 'Yo, en el código']], ok: 0, why: 'Es un puerto efímero: lo elige el sistema del cliente (49152–65535).' }
+  ] },
+
+  { id: 'c3', z: 'c', t: 'Rompe la conexión', short: 'E1–E4', time: '08:41', badge: 'java', badgeName: 'Rompe-puertas', badgeIcon: '🔨', steps: [
+    { type: 'exp', code: 'E1', what: 'Lanza ConnectCliente SIN arrancar el servidor', cmds: [[2, '01_connect', 'java ConnectCliente.java']], opts: PRED3, ok: 1, expect: 'refused', why: 'Nadie escucha en 6000: el sistema de Servo dice «no» al momento → ConnectException: refused.' },
+    { type: 'exp', code: 'E2', what: 'Arranca el servidor y lanza el cliente al puerto 6001', cmds: [[1, '01_connect', 'java ConnectServidor.java', 'déjalo esperando'], [2, '01_connect', 'java ConnectCliente.java localhost 6001', 'o cambia PUERTO = 6001']], opts: PRED3, ok: 1, expect: 'refused', why: 'Servo está en 6000. En 6001 no hay nadie: puerta equivocada.' },
+    { type: 'exp', code: 'E3', what: 'Con ese servidor esperando, arranca OTRO servidor', cmds: [[2, '01_connect', 'java ConnectServidor.java', 'el segundo']], opts: [['👯', 'Los dos escuchan'], ['🚫', 'Error: puerto ocupado'], ['🔁', 'Se cierra el primero']], ok: 1, expect: 'bind', why: 'Un puerto, un ServerSocket → BindException.' },
+    { type: 'exp', code: 'E4', what: 'Conecta un cliente (Servo atiende y termina). Después, lanza OTRO cliente', cmds: [[2, '01_connect', 'java ConnectCliente.java', '1.º: conecta'], [2, '01_connect', 'java ConnectCliente.java', '2.º: ¿y ahora?']], opts: [['✅', 'Conecta otra vez'], ['⚡', 'Error al instante'], ['⏳', 'Se queda esperando']], ok: 1, expect: 'refused', why: 'Este Servo atiende a UNO y termina. Ya no escucha nadie.' }
+  ] },
+
+  { id: 'c4', z: 'c', t: 'Refused o timed out', short: 'Teoría 6′', time: '08:50', badge: 'teoria', steps: [
+    { type: 'cards', cards: [['🚪', 'ServerSocket', 'reserva el puerto y escucha'], ['🤝', 'accept()', 'devuelve un Socket nuevo para ESE cliente'], ['🔢', 'Conexión', '4 datos: IP y puerto de cada extremo'], ['📨', 'Saludo TCP', 'SYN · SYN+ACK · ACK lo hace el sistema']] },
+    { type: 'slots', q: 'Monta TU conexión de la 1.1', slots: [['IP Clío', ['{ip}']], ['Puerto Clío', ['{port}']], ['IP Servo', ['{ip}']], ['Puerto Servo', ['6000']]], tokens: ['{ip}', '{ip}', '{port}', '6000', '6001', '80'], ok: 'Esos 4 datos identifican tu conexión.' },
+    { type: 'sort', q: '¿Refused o timed out?', buckets: [['🚫', 'REFUSED', 'me dicen que no'], ['⌛', 'TIMED OUT', 'nadie contesta']], items: [['Servidor apagado en mi PC', 0], ['Puerto equivocado', 0], ['IP donde no hay nadie (192.0.2.1)', 1], ['Cortafuegos que descarta en silencio', 1]] },
+    { type: 'sort', q: 'Dos tipos de socket', buckets: [['🌊', 'TCP · flujo', 'Socket'], ['📦', 'UDP · datagramas', 'DatagramSocket']], items: [['Socket y ServerSocket', 0], ['DatagramSocket', 1], ['Llega todo y en orden', 0], ['Paquetes sueltos, sin conexión', 1]] }
+  ] },
+
+  { id: 'c5', z: 'c', t: 'El saludo TCP', short: 'Simulación', time: '08:56', badge: 'sim', steps: [
+    { type: 'sim' },
+    { type: 'match', q: 'Cada caso, su resultado en Java', pairs: [['🟢 Servo escuchando', 'Conectada'], ['🔴 Puerto cerrado (RST)', 'ConnectException: refused'], ['⚫ Nadie contesta', '… timed out']] }
+  ] },
+
+  { id: 'c6', z: 'c', t: 'Dina traduce nombres', short: '1.2 DNS', time: '09:00', badge: 'java', badgeName: 'Detective DNS', badgeIcon: '🔎', steps: [
+    { type: 'run', cmds: [[1, '01_connect', 'java DnsBrick.java', 'sin tocar nada']], ask: 'Pega una línea de la salida', expect: 'pending', ok: 'Plantilla OK. ¡Ahora, a predecir!' },
+    { type: 'dnspred' },
+    { type: 'order', q: 'TODO 1 · Pide la dirección del nombre', target: ['InetAddress', 'dir', '=', 'InetAddress.getByName(nombre)', ';'], extra: ['new Socket(nombre)', 'ServerSocket'], ok: 'Ahora el TODO 2: muestra nombre + " -> " + dir.getHostAddress() y los ms.' },
+    { type: 'dnsrun', cmds: [[1, '01_connect', 'java DnsBrick.java', 'con los TODO 1 y 2']] },
+    { type: 'choice', q: 'TODO 4 · ¿Qué excepción concreta lanza getByName si el nombre no existe?', opts: [['❓', 'UnknownHostException'], ['🚫', 'ConnectException'], ['🔒', 'BindException']], ok: 0, why: 'UnknownHostException: no hay IP para ese nombre.' },
+    { type: 'run', optional: true, level: 'Intermedio · TODO 3', cmds: [[1, '01_connect', 'java DnsBrick.java']], ask: 'Pega la línea con el nombre y la IP de TU PC', expect: 'anyip', ok: '¡Tu PC se presenta! Compárala con ipconfig.' },
+    { type: 'choice', level: 'Avanzado', q: '¿Por qué la 2.ª consulta de example.com tarda menos?', opts: [['🗃️', 'Caché: la respuesta ya se conoce'], ['🚀', 'La 2.ª vez Internet va más rápido'], ['🎲', 'Pura casualidad']], ok: 0, why: 'InetAddress guarda las respuestas un rato (también los «no existe»).' }
+  ] },
+
+  { id: 'c7', z: 'c', t: 'InetAddress en 3′', short: 'Teoría 3′', time: '09:14', badge: 'teoria', steps: [
+    { type: 'match', q: 'Cada método, lo que hace', pairs: [['getByName("…")', 'nombre → InetAddress'], ['getLocalHost()', 'este equipo'], ['getHostAddress()', 'la IP como texto'], ['isLoopbackAddress()', '¿es este mismo PC? (127.x)']] },
+    { type: 'choice', q: '¿localhost necesita un servidor DNS?', opts: [['🙅', 'No: lo resuelve el propio equipo'], ['🌐', 'Sí, siempre'], ['🤷', 'Solo con Internet']], ok: 0, why: 'localhost → 127.0.0.1 sin preguntar a ningún servidor DNS.' }
+  ] },
+
+  { id: 'c8', z: 'c', t: 'Sin quedarse colgado', short: '1.3 Timeout', time: '09:17', badge: 'java', badgeName: 'Sin cuelgues', badgeIcon: '⏱️', steps: [
+    { type: 'scene', art: 'reloj', text: 'Si nadie responde, new Socket(host, puerto) puede esperar ~20 s.', btn: '¡Arreglémoslo! ▶' },
+    { type: 'order', lines: true, q: 'TODO 1.3 · Cambia la línea del try (ConnectCliente)', target: ['try (Socket socket = new Socket()) {', '    socket.connect(new InetSocketAddress(host, puerto), TIEMPO_MAX_MS);'], extra: ['try (Socket socket = new Socket(host, puerto)) {', '    socket.setSoTimeout(TIEMPO_MAX_MS);'], ok: 'connect(…, TIEMPO_MAX_MS): Clío no espera más de 3 s.' },
+    { type: 'race', note: 'Arranca ConnectServidor antes de cada prueba: atiende a uno y termina.', opts: [['✅', 'Conecta'], ['⚡', 'Error al instante'], ['⏳', '~3 s y error']], cmds: [[1, '01_connect', 'java ConnectServidor.java'], [2, '01_connect', 'java ConnectCliente.java', 'con el HOST de cada tarjeta']], items: [
+      { id: 'loc', host: '"127.0.0.1"', ok: 0, expect: 'cliconn' },
+      { id: 'priv', host: 'tu IP privada (ipconfig → IPv4)', ok: 0, expect: 'privconn' },
+      { id: 'doc', host: '"192.0.2.1"', sub: 'IP de documentación: ahí no hay nadie', ok: 2, expect: 'sto' },
+      { id: 'test', host: '"biblioteca.networkcity.test"', ok: 1, expect: 'unknown' },
+      { id: 'peer', host: 'IP de tu compañero/a', sub: 'con su ConnectServidor arrancado', optional: true, ok: null, expect: 'peer', warn: '🛡️ Si sale timed out: NO desactives el cortafuegos. Sigue en localhost.' }
+    ] },
+    { type: 'choice', q: '¿Qué línea decide los ~{ms192} ms de 192.0.2.1?', opts: [['⏱️', 'socket.connect(…, TIEMPO_MAX_MS)'], ['🚪', 'new ServerSocket(PUERTO)'], ['🕰️', 'System.currentTimeMillis()']], ok: 0, why: 'El 3.er parámetro de connect: tiempo máximo para el saludo TCP.' }
+  ] },
+
+  { id: 'c9', z: 'c', t: 'Comprobación 1', short: 'Semáforo', time: '09:26', badge: 'check', steps: [
+    { type: 'recap', keys: ['c2:3', 'c6:3', 'c8:2:doc'] },
+    { type: 'choice', q: 'E1 falla al instante y 192.0.2.1 tarda ~3 s. ¿Por qué?', opts: [['🚫', 'E1: me dicen que no. 192.0.2.1: nadie contesta'], ['🟰', 'Es el mismo error'], ['🌍', '192.0.2.1 está más lejos']], ok: 0, why: 'Refused = respuesta inmediata (RST). Timed out = silencio hasta agotar el tiempo.' },
+    { type: 'semaforo', key: 'p1' }
+  ] },
+
+  /* ===================== ZONA 2 · CHAT ===================== */
+  { id: 'h1', z: 'h', t: 'Conectar no es hablar', short: 'Flujos', time: '09:30', badge: 'demo', steps: [
+    { type: 'scene', art: 'tubos', text: 'Cada Socket tiene 2 flujos: uno para ENVIAR y otro para RECIBIR.', btn: 'Conéctalos ▶' },
+    { type: 'match', q: 'Une los tubos', pairs: [['Servo · salida ➜', 'Clío · entrada ⬅'], ['Clío · salida ➜', 'Servo · entrada ⬅']] },
+    { type: 'choice', q: 'Servo escribe primero un saludo. ¿Qué hace Clío primero?', opts: [['👂', 'Leer (readUTF)'], ['🗣️', 'Escribir (writeUTF)'], ['🚪', 'Cerrar']], ok: 0, why: 'Lo que uno escribe, el otro lo lee: en el mismo orden.' }
+  ] },
+
+  { id: 'h2', z: 'h', t: 'ChatServidor en directo', short: 'En directo', time: '09:35', badge: 'live', steps: [
+    { type: 'order', lines: true, q: 'TODO 1 · Servo saluda', target: ['salida.writeUTF("Hola, soy Servo. ¿Quién eres?");'], extra: ['entrada.readUTF("Hola, soy Servo. ¿Quién eres?");', 'salida.writeInt("Hola, soy Servo. ¿Quién eres?");'] },
+    { type: 'order', q: 'TODO 2 · Servo lee la respuesta', target: ['String', 'respuesta', '=', 'entrada.readUTF()', ';'], extra: ['salida.readUTF()', 'entrada.writeUTF()'] },
+    { type: 'run', cmds: [[1, '02_chat', 'java ChatServidor.java', 'TU servidor'], [2, '02_chat', 'java ChatCliente.java', 'plantilla sin tocar']], ask: 'Pega la última línea de Servo', expect: 'chatTpl', ok: 'El cliente de la plantilla ni lee ni contesta. ¡Arreglarlo es tu misión!' }
+  ] },
+
+  { id: 'h3', z: 'h', t: 'Clío contesta', short: '2.1 Tu cliente', time: '09:42', badge: 'reto', badgeName: 'Primera conversación', badgeIcon: '💬', steps: [
+    { type: 'proto', title: 'Protocolo Chat Brick v0', rows: [['S', 'saludo', 'writeUTF ➜ readUTF'], ['C', 'tu respuesta', 'writeUTF ➜ readUTF']] },
+    { type: 'code', file: '02_chat/ChatCliente.java', todo: 'TODO 1 y 2 · sin copiar', hints: ['Lo que Servo escribe primero, Clío lo lee primero.', 'Mismo método en los dos lados: writeUTF ⟷ readUTF.', '¿10 s esperando y «Read timed out»? ¿Estáis los dos leyendo?'], cmds: [[1, '02_chat', 'java ChatServidor.java'], [2, '02_chat', 'java ChatCliente.java']], ask: 'Pega la línea de Servo con TU respuesta', expect: 'chat21', ok: '¡Servo te ha oído!', ev: 'Chat 2.1' }
+  ] },
+
+  { id: 'h4', z: 'h', t: 'Rompe el protocolo', short: 'E5–E7', time: '09:55', badge: 'java', badgeName: 'Rompe-protocolos', badgeIcon: '🧩', steps: [
+    { type: 'exp', code: 'E5', what: 'En TU ChatServidor: pon el readUTF ANTES del writeUTF', cmds: [[1, '02_chat', 'java ChatServidor.java'], [2, '02_chat', 'java ChatCliente.java', 'espera 10 s']], opts: [['⌛', 'Los dos esperan… y error a los 10 s'], ['✅', 'Funciona igual'], ['⚡', 'Error al instante']], ok: 0, expect: 'readto', why: 'Los dos leen y nadie escribe: interbloqueo. setSoTimeout lo corta a los 10 s.', anim: 'deadlock' },
+    { type: 'exp', code: 'E6', what: 'Deja el servidor bien. En TU ChatCliente: cambia el writeUTF de la respuesta por salida.writeInt(2026)', cmds: [[1, '02_chat', 'java ChatServidor.java'], [2, '02_chat', 'java ChatCliente.java']], opts: [['💥', 'Excepción'], ['🫥', 'Servo recibe texto vacío, sin error'], ['🔢', 'Servo recibe «2026»']], ok: 1, expect: 'empty', why: 'readUTF lee 2 bytes de longitud: 00 00 → texto vacío. ¡Y sin avisar!', anim: 'bytes2026' },
+    { type: 'exp', code: 'E7', what: 'En TU ChatCliente: comenta el writeUTF (Clío lee el saludo y cierra)', cmds: [[1, '02_chat', 'java ChatServidor.java'], [2, '02_chat', 'java ChatCliente.java']], opts: [['📭', 'EOFException en Servo'], ['⏳', 'Servo espera para siempre'], ['✅', 'Todo bien']], ok: 0, expect: 'eof', why: 'Servo quería leer y Clío ya había cerrado: fin del flujo.' },
+    { type: 'scene', art: 'restore', text: 'Deja tu código como estaba antes de seguir.', btn: 'Hecho ▶' }
+  ] },
+
+  { id: 'h5', z: 'h', t: 'Las 3 reglas', short: 'Teoría 7′', time: '10:05', badge: 'teoria', steps: [
+    { type: 'cards', cards: [['🔁', 'Cada write…', '…tiene su read del mismo tipo'], ['🧊', 'Los dos leen', 'interbloqueo (Read timed out)'], ['🔀', 'Tipos distintos', 'datos sin sentido y sin aviso']] },
+    { type: 'bytes' },
+    { type: 'match', q: 'Síntoma → causa', pairs: [['Read timed out', 'Los dos esperan leyendo'], ['Texto vacío o raro', 'writeInt ⟷ readUTF'], ['EOFException', 'El otro cerró sin enviar']] },
+    { type: 'choice', level: 'Avanzado', q: 'Clío: writeUTF("Hola"). Servo: readInt(). ¿Qué número sale?', opts: [['🔢', '280687'], ['4️⃣', '4'], ['🅰️', '72 (la H)']], ok: 0, why: 'readInt lee 4 bytes: 00 04 48 6F → 0x0004486F = 280687.' }
+  ] },
+
+  { id: 'h6', z: 'h', t: 'Diseña tu protocolo', short: 'Reto 2.2', time: '10:12', badge: 'reto', badgeName: 'Diseñador de protocolos', badgeIcon: '📜', steps: [
+    { type: 'level', key: 'r22', opts: [['🔊', 'Básico · Eco', 'Servo devuelve tu mensaje en MAYÚSCULAS y cuántos caracteres tiene (3 mensajes)'], ['🔁', 'Intermedio · Conversación', 'Se repite hasta que Clío escribe FIN; Servo dice ADIÓS'], ['🔄', 'Avanzado · Turnos', 'Los dos escriben por turnos; FIN termina a los dos']] },
+    { type: 'design', key: 'r22' },
+    { type: 'code', key: 'r22', file: 'tu ChatServidor + tu ChatCliente', todo: 'Programa TU protocolo', hints: ['Primero el servidor, después el cliente: mismo orden que tu diagrama.', 'Un bucle while en los DOS programas, con la misma condición de fin.', 'Si se cuelga: ¿quién está leyendo? Míralo en tu diagrama.'], cmds: [[1, '02_chat', 'java ChatServidor.java'], [2, '02_chat', 'java ChatCliente.java']], ask: 'Pega una línea de tu chat funcionando', expect: 'r22', ok: '¡Protocolo propio funcionando!', ev: 'Reto 2.2' }
+  ] },
+
+  { id: 'h7', z: 'h', t: 'Prueba cruzada', short: 'Parejas', time: '10:25', badge: 'check', steps: [
+    { type: 'input', key: 'peer', q: '¿Con quién haces la prueba cruzada?', ph: 'Nombre de tu compañero/a' },
+    { type: 'check', items: ['Funciona con tu servidor (localhost)', 'Funciona con el servidor de {peer}', 'Nada se queda colgado más de 10 s', 'El servidor muestra lo que envió el cliente'] },
+    { type: 'choice', q: 'Si falla con su servidor, ¿qué miráis primero?', opts: [['📋', 'La tabla del protocolo: quién escribe, quién lee y con qué método'], ['🛡️', 'Desactivar el cortafuegos'], ['🔄', 'Reiniciar el PC']], ok: 0, why: 'El protocolo es el contrato. El cortafuegos NO se toca nunca.' },
+    { type: 'semaforo', key: 'p2' }
+  ] },
+
+  /* ===================== ZONA 3 · SERVICE ===================== */
+  { id: 's1', z: 's', t: '¿Quién decide?', short: 'Acceso', time: '10:30', badge: 'demo', steps: [
+    { type: 'choice', q: '¿Quién decide si Clío entra?', opts: [['🖥️', 'El servidor'], ['💻', 'El cliente'], ['🤝', 'Los dos']], ok: 0, why: 'El cliente solo envía y muestra. Las reglas viven en el servidor.' },
+    { type: 'order', lines: true, q: 'Ordena el protocolo de acceso', target: ['Clío ➜ Servo · usuario', 'Clío ➜ Servo · contraseña', 'Servo ➜ Clío · OK… o ERROR…'], extra: ['Servo ➜ Clío · «tu contraseña es…»'] },
+    { type: 'choice', q: '¿Qué apunta Servo en su registro?', opts: [['📝', 'Usuario y resultado'], ['🔑', 'Usuario y contraseña'], ['📚', 'Todo lo que llega']], ok: 0, why: 'Una contraseña no se escribe nunca en un registro.' }
+  ] },
+
+  { id: 's2', z: 's', t: '¿== o equals?', short: 'buscar()', time: '10:35', badge: 'live', steps: [
+    { type: 'vote', q: 'buscar() con == en vez de equals. ¿Qué responde Servo a clio / brick-clio?', opts: [['✅', 'OK: acceso correcto'], ['❌', 'ERROR: el usuario no existe']], ok: 1, why: 'readUTF crea un String NUEVO: == pregunta «¿es la misma caja?», no «¿es el mismo texto?».' },
+    { type: 'eqviz' }
+  ] },
+
+  { id: 's3', z: 's', t: 'Puerta de acceso', short: '3.1 Login', time: '10:45', badge: 'reto', badgeName: 'Guardián del acceso', badgeIcon: '🛡️', steps: [
+    { type: 'code', file: '03_login', todo: 'LoginServidor: TODO 2–4 · LoginCliente: TODO 1–3', hints: ['comprobar(): primero pos == -1 → «no existe»; luego la contraseña; si no, OK.', 'La contraseña buena está en CONTRASENAS[pos]. ¿== o equals?', 'Cliente: envía usuario y contraseña en el orden de la tabla; después lee el resultado.'], noRun: true, btn: 'Ya lo tengo: ¡a probar! ▶' },
+    { type: 'cases', note: 'El servidor atiende UN intento y termina: arráncalo antes de cada caso.', cmds: [[1, '03_login', 'java LoginServidor.java'], [2, '03_login', 'java LoginCliente.java']], items: [
+      { id: 'ok', u: 'clio', p: 'brick-clio', exp: 'OK: acceso correcto…', expect: 'loginOk' },
+      { id: 'pass', u: 'clio', p: '1234', exp: 'ERROR: contraseña incorrecta', expect: 'loginBadPass' },
+      { id: 'user', u: 'pepe', p: 'x', exp: 'ERROR: el usuario no existe', expect: 'loginNoUser' },
+      { id: 'mayus', u: 'CLIO', p: 'brick-clio', predict: true, ok: 1, expect: 'loginNoUser', why: 'equals distingue mayúsculas: CLIO no es clio.' },
+      { id: 'vacio', u: '(vacío)', p: '(vacío)', predict: true, ok: 1, expect: 'loginNoUser', why: 'El texto vacío no está en USUARIOS.' }
+    ] },
+    { type: 'exp', code: 'E8', what: 'Cambia equals por == en la comprobación de la CONTRASEÑA y prueba clio / brick-clio', cmds: [[1, '03_login', 'java LoginServidor.java'], [2, '03_login', 'java LoginCliente.java']], opts: [['✅', 'OK: acceso correcto'], ['🔑', 'ERROR: contraseña incorrecta']], ok: 1, expect: 'loginBadPass', why: 'Mismo texto, distinta caja: == falla. Vuelve a poner equals ↩️' },
+    { type: 'run', optional: true, level: 'Intermedio · 3 intentos', cmds: [[1, '03_login', 'java LoginServidor.java'], [2, '03_login', 'java LoginCliente.java', 'falla 3 veces']], ask: 'Pega la respuesta del 3.er fallo', expect: 'tries', ok: 'Servo corta al tercer intento. 🔒' },
+    { type: 'run', optional: true, level: 'Avanzado · sesión y permisos', cmds: [[1, '03_login', 'java LoginServidor.java'], [2, '03_login', 'java LoginCliente.java', 'entra como clio y prueba BORRAR']], ask: 'Pega la respuesta de Servo a BORRAR', expect: 'perm', ok: 'Quien decide los permisos es el servidor. 🛡️' }
+  ] },
+
+  { id: 's4', z: 's', t: 'Quiz Brick sin plantilla', short: '3.2 Quiz', time: '11:03', badge: 'reto', badgeName: 'Concursante', badgeIcon: '🎤', steps: [
+    { type: 'proto', title: 'Protocolo Quiz Brick', rows: [['S', 'pregunta', 'writeUTF ➜ readUTF'], ['C', 'tu respuesta (teclado)', 'writeUTF ➜ readUTF'], ['S', 'veredicto', 'writeUTF ➜ readUTF']] },
+    { type: 'code', file: '04_quiz/QuizCliente.java', todo: 'Los 3 pasos, desde cero', hints: ['Paso 1: lee la pregunta y muéstrala.', 'Paso 2: pide la respuesta con teclado.nextLine() y envíala.', 'Paso 3: lee el veredicto y muéstralo.'], cmds: [[1, '04_quiz', 'java QuizServidor.java', 'déjalo abierto'], [2, '04_quiz', 'java QuizCliente.java']], ask: 'Pega la línea de Servo «Concursante…» (o tu veredicto)', expect: 'quiz', ok: '¡Concursante atendido!', ev: 'Quiz 3.2' },
+    { type: 'check', items: ['He añadido 2 preguntas mías a PREGUNTAS (QuizServidor)'] },
+    { type: 'exp', code: '2.º', what: 'Con un cliente esperando a que escribas, lanza OTRO cliente en una 3.ª terminal', cmds: [[3, '04_quiz', 'java QuizCliente.java', 'y no contestes al 1.º']], opts: [['👯', 'Los atienden a la vez'], ['⏳', 'El 2.º espera su turno'], ['⚡', 'Error al instante']], ok: 1, expect: 'quiz2', alt: 'No sale nada: sigue esperando', why: 'Servidor iterativo: uno detrás de otro. Para atender a la vez hacen falta hilos (PSP04). 🧵' }
+  ] },
+
+  /* ===================== FINAL ===================== */
+  { id: 'fin', z: 'f', t: 'Enséñalo funcionando', short: 'Final', time: '11:15', badge: 'check', badgeName: 'Developer de Network City', badgeIcon: '🏆', steps: [
+    { type: 'evidence' },
+    { type: 'ticket' },
+    { type: 'trophy' }
+  ] }
+];
+
+const SOS = [
+  ['🔤', '«java» no se reconoce', 'Usa el botón ▶ de tu IDE. Si tampoco, trabaja con tu pareja y avisa al profe.'],
+  ['📂', 'file not found', 'Estás en otra carpeta: cd …\\01_connect (o 02_chat, 03_login, 04_quiz).'],
+  ['🚫', 'Connection refused', '¿Has arrancado primero el servidor? ¿Mismo puerto en los dos?'],
+  ['🔒', 'Address already in use', 'Hay un servidor viejo abierto: Ctrl+C (o para TODAS las ejecuciones del IDE).'],
+  ['⌛', 'Read timed out', '¿Estáis los dos leyendo? Mira la tabla del protocolo.'],
+  ['📭', 'EOFException', 'El otro cerró antes de escribir: ¿falta un writeUTF?'],
+  ['🫥', '«El cliente dice:» vacío', 'writeInt en un lado y readUTF en el otro: usa el mismo método.'],
+  ['🛡️', 'Aviso del cortafuegos', 'NO aceptes sin el profe. En localhost no hace falta. Nunca lo desactives.'],
+  ['🧱', 'cannot find symbol', 'Falta un import o hay un nombre mal escrito: mira la línea que indica.'],
+  ['🖥️', 'Dos programas en el IDE', 'Usa la terminal integrada para uno de los dos, o dos configuraciones de ejecución.']
+];
+
+/* ---- engine.js ---- */
+/* Connect Brick · el juego · motor. Sin dependencias, sin Internet. */
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEY = 'cb_psp02_v1', PIN = '2627';
+  const T = n => Math.max(1, Math.round(n * (window.CB_FAST ? 0.04 : 1)));
+  const wait = ms => new Promise(r => setTimeout(r, T(ms)));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const h = html => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
+
+  let S = null;
+  const blank = (name, pair) => ({ v: 1, name, pair, created: Date.now(), pts: 0, done: {}, skip: {}, stepAt: {}, ev: {}, pred: {}, data: {}, sem: {}, lvl: {}, design: {}, hints: {}, badges: [], ticket: {}, seen: {}, sound: false, unlockAll: false });
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* sin almacenamiento: se juega igual */ } }
+
+  function fill(str) {
+    const d = (S && S.data) || {};
+    return String(str == null ? '' : str)
+      .replace(/\{port\}/g, d.port || '5xxxx').replace(/\{ip\}/g, d.ip || '127.0.0.1')
+      .replace(/\{ms192\}/g, d.ms192 || '3000').replace(/\{peer\}/g, d.peer || 'tu compañero/a');
+  }
+
+  /* ----------------------------------------------------------- arte (SVG propio) */
+  function fig(body, o = {}) {
+    const skin = '#ffd23f';
+    return `<svg class="fig" viewBox="0 0 64 104" aria-hidden="true">
+      <rect x="24" y="1" width="16" height="7" rx="2" fill="${skin}" stroke="#0003"/>
+      <rect x="16" y="7" width="32" height="26" rx="9" fill="${skin}" stroke="#0003"/>
+      ${o.hair ? `<path d="M15 17 Q15 4 32 4 Q49 4 49 17 L49 13 Q44 8 32 9 Q20 8 15 13Z" fill="${o.hair}"/>` : ''}
+      <circle cx="26" cy="19" r="2.4" fill="#1b1b1b"/><circle cx="38" cy="19" r="2.4" fill="#1b1b1b"/>
+      <path d="M25 25 Q32 30 39 25" stroke="#1b1b1b" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="27" y="33" width="10" height="4" fill="${skin}"/>
+      <path d="M14 37 H50 L55 70 H9 Z" fill="${body}"/>
+      <rect x="3" y="40" width="10" height="24" rx="5" fill="${body}" transform="rotate(12 8 40)"/>
+      <rect x="51" y="40" width="10" height="24" rx="5" fill="${body}" transform="rotate(-12 56 40)"/>
+      <circle cx="5" cy="66" r="5" fill="${skin}"/><circle cx="59" cy="66" r="5" fill="${skin}"/>
+      <rect x="10" y="70" width="44" height="8" fill="#2a3550"/>
+      <rect x="10" y="78" width="20" height="24" rx="2" fill="#2a3550"/><rect x="34" y="78" width="20" height="24" rx="2" fill="#2a3550"/>
+      ${o.logo ? `<text x="32" y="61" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Bahnschrift,Segoe UI,sans-serif">${o.logo}</text>` : ''}
+    </svg>`;
+  }
+  const CLIO = () => fig('#2f7beb', { logo: 'C', hair: '#6b3e1f' });
+  const SERVO = () => fig('#d6362b', { logo: 'S' });
+  const DINA = () => fig('#3fb950', { logo: 'D', hair: '#222' });
+  const who = (f, name, sub) => `<div class="who">${f}<b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+
+  const ART = {
+    dospc: () => `<div class="art dospc">${who(CLIO(), 'Clío', 'cliente · 192.168.1.35')}<div class="gap"><span>?</span></div>${who(SERVO(), 'Servo', 'servidor · 192.168.1.20')}</div>`,
+    terminales: () => `<div class="art terms2">${[1, 2].map(n => `<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Terminal ${n} · ${n === 1 ? 'Servo' : 'Clío'}</span></div><div class="tbody"><span class="pr">…\\01_connect&gt;</span> <span class="cursor">▌</span></div></div>`).join('')}</div>`,
+    portbar: () => {
+      const p = +(S.data.port || 0); const x = p ? Math.min(99, p / 65535 * 100) : 80;
+      return `<div class="art portbar"><div class="pb"><span style="width:1.6%" class="pb1"></span><span style="width:73.4%" class="pb2"></span><span style="width:25%" class="pb3"></span></div>
+        <div class="pbm" style="left:${x}%"><b>${esc(S.data.port || '5xxxx')}</b>▼</div>
+        <div class="pbl"><span>0–1023<br>conocidos</span><span>1024–49151<br>registrados</span><span>49152–65535<br>efímeros</span></div></div>`;
+    },
+    reloj: () => `<div class="art reloj">${who(CLIO(), 'Clío', 'esperando…')}<div class="hg">⏳</div><div class="cnt">~21 s</div>${who(fig('#555', { logo: '?' }), '192.0.2.1', 'nadie')}</div>`,
+    tubos: () => `<div class="art tubos">${who(SERVO(), 'Servo')}<svg viewBox="0 0 300 120" class="pipes"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffcd03"/></marker></defs>
+      <path class="flow" d="M10 35 H290" stroke="#ffcd03" stroke-width="6" marker-end="url(#ah)"/><text x="150" y="22" text-anchor="middle">salida ➜ entrada</text>
+      <path class="flow" d="M290 90 H10" stroke="#4dd0e1" stroke-width="6" marker-end="url(#ah)"/><text x="150" y="117" text-anchor="middle">entrada ⬅ salida</text></svg>${who(CLIO(), 'Clío')}</div>`,
+    restore: () => `<div class="art big">↩️</div>`,
+    deadlock: () => `<div class="art dead">${who(SERVO(), 'Servo', 'readUTF() 👂')}<div class="dl"><div class="dlt">0 s</div><div class="dlb">⌛ ⌛</div></div>${who(CLIO(), 'Clío', 'readUTF() 👂')}</div>`,
+    bytes2026: () => `<div class="art b26"><div class="tiles">${['00', '00', '07', 'EA'].map((b, i) => `<span class="tile${i < 2 ? ' hl' : ''}">${b}</span>`).join('')}</div><p>readUTF lee la longitud en <b>00 00</b> = 0 letras → <b>""</b></p></div>`
+  };
+
+  /* ----------------------------------------------------------- sonido y efectos */
+  let AC = null;
+  function sfx(kind) {
+    if (!S || !S.sound) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      const notes = { ok: [660, 880], bad: [220, 170], win: [523, 659, 784, 1046], pop: [880] }[kind] || [440];
+      notes.forEach((f, i) => {
+        const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * 0.09;
+        o.type = 'square'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.13);
+      });
+    } catch (e) { /* sin audio */ }
+  }
+  function confetti(n = 28) {
+    if (window.CB_FAST) return;
+    const cols = ['#e3000b', '#ffcd03', '#2f7beb', '#3fb950', '#f06292', '#4dd0e1'];
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div'); d.className = 'cf';
+      d.style.left = (Math.random() * 100) + 'vw'; d.style.background = cols[i % cols.length];
+      document.body.appendChild(d);
+      d.animate([{ transform: 'translateY(-30px) rotate(0deg)' }, { transform: `translateY(${innerHeight + 60}px) rotate(${360 + Math.random() * 540}deg)` }],
+        { duration: 1300 + Math.random() * 1000, easing: 'cubic-bezier(.3,.6,.6,1)' }).onfinish = () => d.remove();
+    }
+  }
+  function toast(msg, cls = '') {
+    const t = $('#toast'); t.innerHTML = msg; t.className = 'show ' + cls;
+    clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, T(2600));
+  }
+  let replay = false;
+  function award(n) {
+    if (replay || !n) return;
+    S.pts += n; save(); hud();
+    const b = $('#pts'); if (b) { const f = h(`<span class="plus">+${n} 🧱</span>`); b.parentElement.appendChild(f); setTimeout(() => f.remove(), 1200); }
+  }
+
+  /* ----------------------------------------------------------- utilidades de interfaz */
+  const BADGE = { java: ['b-java', '☕ JAVA REAL · en tu terminal'], sim: ['b-sim', '🎮 SIMULACIÓN · no es Java'], teoria: ['b-teo', '📘 TEORÍA CORTA'], demo: ['b-demo', '🎬 DEMO DEL PROFE'], live: ['b-live', '🔴 EN DIRECTO'], reto: ['b-reto', '🧠 RETO · tu código'], check: ['b-chk', '🚦 COMPROBACIÓN'] };
+  const lvlTag = s => (s.level ? `<span class="lvl">⭐ ${esc(s.level)}</span>` : '') + (s.optional ? '<span class="lvl optl">opcional</span>' : '');
+
+  function termsHTML(cmds) {
+    return `<div class="terms">${cmds.map(([n, dir, cmd, note]) => `<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Terminal ${n}${note ? ' · ' + esc(note) : ''}</span></div><div class="tbody"><span class="pr">…\\${esc(dir)}&gt;</span> <span class="cmd">${esc(cmd)}</span><button class="cp" data-c="${esc(cmd)}" title="Copiar">📋</button></div></div>`).join('')}</div>`;
+  }
+  function wireCopy(el) {
+    $$('.cp', el).forEach(b => b.onclick = () => {
+      const txt = b.dataset.c;
+      const ok = () => toast('📋 Copiado: pégalo en tu terminal');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, () => fallback());
+      else fallback();
+      function fallback() { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('Cópialo a mano'); } ta.remove(); }
+    });
+  }
+
+  function feedback(el, good, text, next, label) {
+    const f = $('.fb', el) || el.appendChild(h('<div class="fb"></div>'));
+    f.innerHTML = `<div class="fbx ${good ? 'good' : 'meh'}"><span class="fbi">${good ? '✔' : '💡'}</span><p>${text || ''}</p><button class="btn go">${label || 'Seguir ▶'}</button></div>`;
+    $('.go', f).onclick = next; $('.go', f).focus({ preventScroll: true });
+    f.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* Caja para pegar lo que sale en la terminal real. */
+  function pasteUI(host, o) {
+    const box = h(`<div class="paste"><textarea spellcheck="false" placeholder="Pega aquí (Ctrl+V) lo que sale en TU terminal"></textarea>
+      <div class="prow"><button class="btn chk">Comprobar ✔</button>${o.alt ? `<button class="btn ghost alt">${esc(o.alt)}</button>` : ''}</div><div class="pfb"></div></div>`);
+    host.appendChild(box);
+    const ta = $('textarea', box), pfb = $('.pfb', box);
+    let tries = 0;
+    $('.chk', box).onclick = () => {
+      const text = ta.value;
+      const r = o.expect === '__dns' ? CBV.dns(text) : CBV.check(o.expect, text, o.ctx ? o.ctx() : {});
+      if (r.ok) {
+        S.ev[o.key] = { line: r.line, label: o.label || '' };
+        if (r.data) Object.assign(S.data, r.data);
+        delete S.skip[o.key];
+        save();
+        box.classList.add('done'); ta.readOnly = true; $('.prow', box).remove();
+        pfb.innerHTML = `<div class="said"><span>Tu terminal dice:</span><code>${esc(r.line)}</code></div>${r.warn ? `<p class="warn">${esc(r.warn)}</p>` : ''}`;
+        sfx('ok'); o.onOk(r);
+      } else {
+        tries++; sfx('bad');
+        box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+        pfb.innerHTML = `<p class="err">✘ ${esc(r.msg)}</p>${tries >= 2 ? '<div class="stuck"><button class="btn ghost sos2">🆘 Ayuda</button><button class="btn ghost skip2">Seguir sin esta evidencia ⏭</button></div>' : ''}`;
+        if (tries >= 2) {
+          $('.sos2', pfb).onclick = openSOS;
+          $('.skip2', pfb).onclick = () => { S.skip[o.key] = 1; save(); box.classList.add('done'); ta.readOnly = true; $('.prow', box) && $('.prow', box).remove(); pfb.innerHTML = '<p class="warn">⏭ Saltado: queda en ámbar en tus evidencias.</p>'; o.onOk({ ok: false, skipped: true }); };
+        }
+      }
+    };
+    if (o.alt) $('.alt', box).onclick = () => {
+      S.ev[o.key] = { line: '(observado) ' + o.alt, label: o.label || '' }; save();
+      box.classList.add('done'); ta.readOnly = true; $('.prow', box).remove();
+      pfb.innerHTML = `<div class="said"><span>Has visto:</span><code>${esc(o.alt)}</code></div>`;
+      o.onOk({ ok: true, alt: true });
+    };
+    return box;
+  }
+
+  /* Elegir una opción con fichas grandes. */
+  function optsHTML(opts, cls = '') {
+    return `<div class="opts ${cls}">${opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="ic">${o[0]}</span><span>${esc(fill(o[1]))}</span></button>`).join('')}</div>`;
+  }
+
+  /* ----------------------------------------------------------- componentes de cada paso */
+  const C = {};
+
+  C.scene = (el, s, api) => {
+    el.innerHTML = `${s.art && ART[s.art] ? ART[s.art]() : ''}<p class="big">${esc(fill(s.text))}</p>${s.tip ? `<p class="tip">💡 ${esc(s.tip)}</p>` : ''}<button class="btn go">${esc(s.btn || 'Seguir ▶')}</button>`;
+    $('.go', el).onclick = () => api.next();
+  };
+
+  C.cards = (el, s, api) => {
+    el.innerHTML = `<div class="cards">${s.cards.map((c, i) => `<div class="ccard" style="animation-delay:${T(i * 450)}ms"><span class="ic">${c[0]}</span><b>${esc(c[1])}</b><p>${esc(c[2])}</p></div>`).join('')}</div><button class="btn go">Entendido ▶</button>`;
+    $('.go', el).onclick = () => { award(5); api.next(); };
+  };
+
+  C.choice = (el, s, api) => {
+    el.innerHTML = `${lvlTag(s)}${s.art && ART[s.art] ? ART[s.art]() : ''}<h3 class="q">${esc(fill(s.q))}</h3>${optsHTML(s.opts)}<div class="fb"></div>`;
+    let tries = 0, locked = false;
+    $$('.opt', el).forEach(b => b.onclick = () => {
+      if (locked) return;
+      const i = +b.dataset.i;
+      if (i === s.ok) {
+        locked = true; b.classList.add('right'); sfx('ok'); award(tries ? 4 : 10);
+        feedback(el, true, esc(s.why), api.next);
+      } else {
+        tries++; b.classList.add('wrong'); b.disabled = true; sfx('bad');
+        if (tries >= 2) { locked = true; $$('.opt', el)[s.ok].classList.add('right'); feedback(el, false, esc(s.why), api.next); }
+        else toast('Casi… prueba otra 🤔');
+      }
+    });
+  };
+
+  C.vote = (el, s, api) => {
+    el.innerHTML = `<h3 class="q">${esc(s.q)}</h3><p class="lab">1️⃣ Vota antes de la demo</p>${optsHTML(s.opts)}<div class="fb"></div>`;
+    let pick = null;
+    $$('.opt', el).forEach(b => b.onclick = () => {
+      if (pick !== null && $('.fb .rev', el)) return;
+      $$('.opt', el).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); pick = +b.dataset.i;
+      S.pred[api.key] = pick; save();
+      $('.fb', el).innerHTML = '<p class="lab">2️⃣ Mira la demo del profe…</p><button class="btn see">👀 Ya lo hemos visto: ver resultado</button>';
+      $('.see', el).onclick = () => {
+        $$('.opt', el)[s.ok].classList.add('right');
+        const good = pick === s.ok; award(good ? 10 : 5);
+        $('.fb', el).innerHTML = '<div class="rev"></div>';
+        feedback(el, good, (good ? '¡Bien predicho! ' : '') + esc(s.why), api.next);
+      };
+    });
+  };
+
+  C.match = (el, s, api) => {
+    const right = shuffle(s.pairs.map((p, i) => [p[1], i]));
+    el.innerHTML = `<h3 class="q">${esc(s.q)}</h3><p class="lab">Toca uno de la izquierda y después su pareja</p>
+      <div class="match"><div class="col">${s.pairs.map((p, i) => `<button class="mt l" data-i="${i}">${esc(p[0])}</button>`).join('')}</div>
+      <div class="col">${right.map(([t, i]) => `<button class="mt r" data-i="${i}">${esc(t)}</button>`).join('')}</div></div><div class="fb"></div>`;
+    let sel = null, errs = 0, done = 0;
+    $$('.mt.l', el).forEach(b => b.onclick = () => { if (b.classList.contains('ok')) return; $$('.mt.l', el).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; });
+    $$('.mt.r', el).forEach(b => b.onclick = () => {
+      if (!sel || b.classList.contains('ok')) return;
+      if (sel.dataset.i === b.dataset.i) {
+        sel.classList.add('ok'); b.classList.add('ok'); sel.classList.remove('sel'); sel = null; done++; sfx('pop');
+        if (done === s.pairs.length) { award(Math.max(4, 10 - 2 * errs)); feedback(el, true, '¡Todas emparejadas!', api.next); }
+      } else { errs++; b.classList.add('wrong'); sfx('bad'); setTimeout(() => b.classList.remove('wrong'), T(500)); }
+    });
+  };
+
+  C.sort = (el, s, api) => {
+    const items = shuffle(s.items.map((it, i) => [it[0], it[1], i]));
+    el.innerHTML = `<h3 class="q">${esc(s.q)}</h3><p class="lab">Toca una ficha y después su caja</p>
+      <div class="pool">${items.map(([t, b, i]) => `<button class="chip" data-b="${b}" data-i="${i}">${esc(t)}</button>`).join('')}</div>
+      <div class="buckets">${s.buckets.map((b, i) => `<div class="bucket" data-b="${i}"><div class="bh"><span class="ic">${b[0]}</span><b>${esc(b[1])}</b><small>${esc(b[2])}</small></div><div class="bin"></div></div>`).join('')}</div><div class="fb"></div>`;
+    let sel = null, errs = 0, left = items.length;
+    $$('.chip', el).forEach(c => c.onclick = () => { $$('.chip', el).forEach(x => x.classList.remove('sel')); c.classList.add('sel'); sel = c; });
+    $$('.bucket', el).forEach(bk => bk.onclick = () => {
+      if (!sel) return;
+      if (sel.dataset.b === bk.dataset.b) {
+        sel.classList.remove('sel'); sel.classList.add('ok'); sel.disabled = true; $('.bin', bk).appendChild(sel); sel = null; left--; sfx('pop');
+        if (!left) { award(Math.max(4, 10 - 2 * errs)); feedback(el, true, '¡Clasificado!', api.next); }
+      } else { errs++; bk.classList.add('wrong'); sfx('bad'); setTimeout(() => bk.classList.remove('wrong'), T(500)); }
+    });
+  };
+
+  C.order = (el, s, api) => {
+    const pool = shuffle(s.target.concat(s.extra || []).map((t, i) => ({ t, id: i })));
+    el.innerHTML = `<h3 class="q">${esc(s.q)}</h3><p class="lab">Toca las piezas en orden (toca una colocada para quitarla)</p>
+      <div class="ans ${s.lines ? 'lines' : ''}"></div><div class="pool ${s.lines ? 'lines' : ''}">${pool.map(p => `<button class="tok" data-id="${p.id}" data-t="${esc(p.t)}">${esc(p.t)}</button>`).join('')}</div>
+      <div class="prow"><button class="btn chk">Comprobar ✔</button></div><div class="fb"></div>`;
+    const ans = $('.ans', el), poolEl = $('.pool', el);
+    let tries = 0;
+    $$('.tok', el).forEach(b => b.onclick = () => {
+      if (el.dataset.done) return;
+      (b.parentElement === poolEl ? ans : poolEl).appendChild(b);
+      $$('.tok', ans).forEach(x => x.classList.remove('bad'));
+    });
+    $('.chk', el).onclick = () => {
+      const got = $$('.tok', ans).map(b => b.dataset.t);
+      const good = got.length === s.target.length && got.every((t, i) => t === s.target[i]);
+      if (good) {
+        el.dataset.done = 1; $('.prow', el).remove(); ans.classList.add('ok'); sfx('ok'); award(tries ? Math.max(4, 10 - 3 * tries) : 10);
+        feedback(el, true, esc(s.ok || '¡Pieza encajada!'), api.next);
+      } else {
+        tries++; sfx('bad');
+        $$('.tok', ans).forEach((b, i) => { if (b.dataset.t !== s.target[i]) b.classList.add('bad'); });
+        if (got.length < s.target.length) toast('Faltan piezas 🧩');
+        if (tries >= 3) {
+          el.dataset.done = 1; $('.prow', el).remove();
+          ans.innerHTML = s.target.map(t => `<span class="tok sol">${esc(t)}</span>`).join('');
+          feedback(el, false, 'Así queda. Fíjate bien antes de escribirlo en tu código.', api.next);
+        }
+      }
+    };
+  };
+
+  C.slots = (el, s, api) => {
+    const toks = shuffle(s.tokens.map((t, i) => ({ t: fill(t), id: i })));
+    el.innerHTML = `<h3 class="q">${esc(s.q)}</h3><div class="conn">${s.slots.map((sl, i) => `${i === 2 ? '<span class="ar">⇄</span>' : ''}<div class="slot" data-i="${i}"><small>${esc(sl[0])}</small><span class="sv">?</span></div>`).join('')}</div>
+      <div class="pool">${toks.map(p => `<button class="tok" data-id="${p.id}" data-t="${esc(p.t)}">${esc(p.t)}</button>`).join('')}</div>
+      <div class="prow"><button class="btn chk">Comprobar ✔</button></div><div class="fb"></div>`;
+    const val = new Array(s.slots.length).fill(null);
+    const draw = () => $$('.slot', el).forEach((sl, i) => { $('.sv', sl).textContent = val[i] ? val[i].t : '?'; sl.classList.toggle('full', !!val[i]); });
+    $$('.tok', el).forEach(b => b.onclick = () => {
+      if (b.disabled) return;
+      const i = val.findIndex(v => !v); if (i < 0) return;
+      val[i] = { t: b.dataset.t, b }; b.disabled = true; draw();
+    });
+    $$('.slot', el).forEach((sl, i) => sl.onclick = () => { if (val[i] && !el.dataset.done) { val[i].b.disabled = false; val[i] = null; draw(); } });
+    let tries = 0;
+    $('.chk', el).onclick = () => {
+      const bad = s.slots.map((sl, i) => !(val[i] && sl[1].map(fill).includes(val[i].t)));
+      if (!bad.some(Boolean)) { el.dataset.done = 1; $('.prow', el).remove(); sfx('ok'); award(tries ? 5 : 10); feedback(el, true, esc(fill(s.ok)), api.next); }
+      else {
+        tries++; sfx('bad'); $$('.slot', el).forEach((sl, i) => sl.classList.toggle('bad', bad[i]));
+        if (tries >= 3) { el.dataset.done = 1; $('.prow', el).remove(); $$('.slot', el).forEach((sl, i) => { $('.sv', sl).textContent = fill(s.slots[i][1][0]); sl.classList.remove('bad'); sl.classList.add('full'); }); feedback(el, false, 'Así es tu conexión: IP y puerto de Clío ⇄ IP y puerto de Servo.', api.next); }
+      }
+    };
+  };
+
+  C.run = (el, s, api) => {
+    el.innerHTML = `${lvlTag(s)}${termsHTML(s.cmds)}<h3 class="q">${esc(fill(s.ask))}</h3><div class="ph"></div><div class="fb"></div>${s.optional ? '<button class="btn ghost later">Lo dejo para luego ⏭</button>' : ''}`;
+    wireCopy(el);
+    pasteUI($('.ph', el), {
+      expect: s.expect, key: api.key, label: s.ev || s.level || s.ask,
+      onOk: r => { if (r.ok) award(15); const l = $('.later', el); if (l) l.remove(); feedback(el, r.ok, r.ok ? esc(fill(s.ok)) : 'Sigue: pregunta tu duda al profe cuando pase.', api.next); }
+    });
+    const later = $('.later', el); if (later) later.onclick = () => { S.skip[api.key] = 1; save(); api.next(); };
+  };
+
+  function revealHTML(s, pick) {
+    const good = pick === s.ok;
+    return `<div class="rev ${good ? 'good' : ''}"><div class="rv"><span>Predijiste</span><b>${s.opts[pick] ? s.opts[pick][0] + ' ' + esc(s.opts[pick][1]) : '—'}</b></div><div class="rv"><span>Ha pasado</span><b>${s.opts[s.ok][0]} ${esc(s.opts[s.ok][1])}</b></div><div class="rvm">${good ? '🎯 +5' : '🔁'}</div></div>${s.anim && ART[s.anim] ? ART[s.anim]() : ''}`;
+  }
+  function runAnim(el, s) {
+    if (s.anim === 'deadlock') {
+      const t = $('.dlt', el); if (!t) return;
+      let n = 0; const iv = setInterval(() => { n++; t.textContent = n + ' s'; if (n >= 10) { clearInterval(iv); t.textContent = '💥 Read timed out'; t.classList.add('boom'); } }, T(220));
+    }
+  }
+
+  C.exp = (el, s, api) => {
+    el.innerHTML = `<div class="exphead"><span class="ecode">${esc(s.code)}</span><h3 class="q">${esc(s.what)}</h3></div>${termsHTML(s.cmds)}
+      <p class="lab">1️⃣ Predice ANTES de ejecutar</p>${optsHTML(s.opts, 'small')}
+      <div class="ph2 hidden"><p class="lab">2️⃣ Ejecútalo y pega lo que sale</p><div class="ph"></div></div><div class="fb"></div>`;
+    wireCopy(el);
+    let pick = S.pred[api.key] != null ? S.pred[api.key] : null, checked = false;
+    const mark = () => $$('.opt', el).forEach(x => x.classList.toggle('sel', +x.dataset.i === pick));
+    $$('.opt', el).forEach(b => b.onclick = () => { if (checked) return; pick = +b.dataset.i; S.pred[api.key] = pick; save(); mark(); $('.ph2', el).classList.remove('hidden'); });
+    if (pick !== null) { mark(); $('.ph2', el).classList.remove('hidden'); }
+    pasteUI($('.ph', el), {
+      expect: s.expect, key: api.key, label: s.code, alt: s.alt,
+      onOk: r => {
+        checked = true;
+        if (r.skipped) { feedback(el, false, esc(s.why), api.next); return; }
+        $$('.opt', el)[s.ok].classList.add('right');
+        award(15 + (pick === s.ok ? 5 : 0));
+        $('.fb', el).innerHTML = revealHTML(s, pick);
+        runAnim(el, s);
+        const f = h('<div class="fb2"></div>'); el.appendChild(f);
+        feedback(f, true, esc(s.why), api.next);
+      }
+    });
+  };
+
+  /* Varias pruebas en tarjetas: 1.3 (destinos) y 3.1 (casos de acceso). */
+  function multi(el, s, api, kind) {
+    const optsFor = it => kind === 'race' ? (it.ok == null ? null : s.opts) : (it.predict ? [['✅', 'OK: acceso correcto'], ['❌', 'ERROR: el usuario no existe'], ['🔑', 'ERROR: contraseña incorrecta']] : null);
+    el.innerHTML = `<p class="note">🔁 ${esc(s.note)}</p>${termsHTML(s.cmds)}<div class="items">${s.items.map(it => `<div class="item" data-id="${it.id}">
+      <button class="ihead"><span class="ist">○</span>${kind === 'race' ? `<span>HOST = <code>${esc(it.host)}</code></span>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}` : `<span>👤 <code>${esc(it.u)}</code> · 🔑 <code>${esc(it.p)}</code></span><small>${it.predict ? '¿? predice' : 'esperado: ' + esc(it.exp)}</small>`}${it.optional ? '<span class="lvl optl">opcional</span>' : ''}</button>
+      <div class="ibody hidden">${it.warn ? `<p class="warn">${esc(it.warn)}</p>` : ''}${optsFor(it) ? '<p class="lab">1️⃣ Predice</p>' + optsHTML(optsFor(it), 'small') : ''}<div class="ip ${optsFor(it) ? 'hidden' : ''}"><p class="lab">${optsFor(it) ? '2️⃣ ' : ''}Ejecuta y pega lo que sale</p><div class="ph"></div></div>${it.optional ? '<button class="btn ghost later">Sin red / lo salto ⏭</button>' : ''}<div class="ires"></div></div></div>`).join('')}</div><div class="fb"></div>`;
+    wireCopy(el);
+    const state = {};
+    const need = s.items.filter(it => !it.optional).map(it => it.id);
+    const finish = () => {
+      if (!need.every(id => state[id])) return;
+      if ($('.fb .go', el)) return;
+      feedback(el, true, kind === 'race' ? 'Refused al instante, timed out con espera, UnknownHost sin red: ¡ya los distingues!' : '¡Los 5 casos probados! El servidor decide.', api.next);
+    };
+    const open = id => $$('.item', el).forEach(x => $('.ibody', x).classList.toggle('hidden', x.dataset.id !== id || !!state[x.dataset.id]));
+    s.items.forEach(it => {
+      const card = $(`.item[data-id="${it.id}"]`, el), body = $('.ibody', card), key = api.key + ':' + it.id;
+      $('.ihead', card).onclick = () => { if (!state[it.id]) open(it.id); };
+      let pick = null;
+      $$('.opt', body).forEach(b => b.onclick = () => { if (state[it.id]) return; pick = +b.dataset.i; S.pred[key] = pick; save(); $$('.opt', body).forEach(x => x.classList.toggle('sel', x === b)); $('.ip', body).classList.remove('hidden'); });
+      pasteUI($('.ph', body), {
+        expect: it.expect, key, label: kind === 'race' ? 'HOST ' + it.host : 'Acceso de ' + it.u, /* la contraseña no se guarda en las evidencias */
+        onOk: r => {
+          state[it.id] = true; card.classList.add(r.ok ? 'ok' : 'skipped'); $('.ist', card).textContent = r.ok ? '✔' : '⏭';
+          const l = $('.later', body); if (l) l.remove();
+          let extra = '';
+          if (pick !== null && optsFor(it)) { const good = pick === it.ok; extra += `<span class="pv ${good ? 'good' : ''}">${good ? '🎯 predicción correcta' : '🔁 predijiste otra cosa'}</span>`; if (r.ok) award(good ? 5 : 0); }
+          if (r.ok) award(10);
+          const ms = (r.data && (r.data.ms192 || r.data.ms)) || (CBV.classify(r.line || '').ms ? +CBV.classify(r.line).ms[1] : null);
+          if (kind === 'race' && ms != null) extra += `<div class="msbar"><span style="width:${Math.min(100, Math.log10(ms + 1) / Math.log10(25000) * 100)}%"></span><b>${ms} ms</b></div>`;
+          if (it.why) extra += `<p class="why">${esc(it.why)}</p>`;
+          $('.ires', body).innerHTML = extra;
+          const c = CBV.classify(r.line || '');
+          const tag = !r.ok ? '' : kind === 'race' ? (c.cliconn || c.remote ? '✅ conectada' : c.sto || c.ctoOS ? '⏳ timed out' : c.refused ? '⚡ refused' : c.unknown ? '❓ UnknownHost' : '✔')
+            : (c.loginOk ? '✅ OK' : c.loginBadPass ? '🔑 contraseña incorrecta' : c.loginNoUser ? '❌ el usuario no existe' : '✔');
+          if (it.predict && $('.ihead small', card)) $('.ihead small', card).textContent = '';
+          if (tag) $('.ihead', card).insertAdjacentHTML('beforeend', `<span class="hres">${tag}${kind === 'race' && ms != null ? ' · ' + ms + ' ms' : ''}</span>`);
+          setTimeout(() => { body.classList.add('hidden'); card.classList.add('show'); const nx = s.items.find(x => !state[x.id]); if (nx) open(nx.id); finish(); }, T(1400));
+        }
+      });
+      const later = $('.later', body);
+      if (later) later.onclick = () => { state[it.id] = true; S.skip[key] = 1; save(); card.classList.add('skipped'); $('.ist', card).textContent = '⏭'; body.classList.add('hidden'); const nx = s.items.find(x => !state[x.id]); if (nx) open(nx.id); finish(); };
+    });
+    open(s.items[0].id);
+  }
+  C.race = (el, s, api) => multi(el, s, api, 'race');
+  C.cases = (el, s, api) => multi(el, s, api, 'cases');
+
+  const DNS_N = ['localhost', '127.0.0.1', 'example.com', 'example.com (2.ª vez)', 'biblioteca.networkcity.test'];
+  const DNS_K = [['🏠', '127.0.0.1', 'loop'], ['🌐', 'IP de Internet', 'inet'], ['❓', 'UnknownHostException', 'unk']];
+  C.dnspred = (el, s, api) => {
+    const pred = (S.pred.dns || []).slice();
+    el.innerHTML = `<div class="dinah">${DINA()}<h3 class="q">Predice: ¿qué devolverá Dina para cada nombre?</h3></div>
+      <div class="dgrid">${DNS_N.map((n, r) => `<div class="drow"><code>${esc(n)}</code><div class="dch">${DNS_K.map((k, i) => `<button class="chip${pred[r] === k[2] ? ' sel' : ''}" data-r="${r}" data-k="${k[2]}">${k[0]} ${esc(k[1])}</button>`).join('')}</div></div>`).join('')}</div>
+      <button class="btn go" ${pred.filter(Boolean).length === 5 ? '' : 'disabled'}>Guardar predicción ▶</button>`;
+    $$('.chip', el).forEach(c => c.onclick = () => {
+      const r = +c.dataset.r; pred[r] = c.dataset.k;
+      $$(`.chip[data-r="${r}"]`, el).forEach(x => x.classList.toggle('sel', x === c));
+      $('.go', el).disabled = pred.filter(Boolean).length !== 5;
+    });
+    $('.go', el).onclick = () => { S.pred.dns = pred; save(); award(5); api.next(); };
+  };
+
+  C.dnsrun = (el, s, api) => {
+    el.innerHTML = `${termsHTML(s.cmds)}<h3 class="q">Pega TODA la salida de DnsBrick (las 5 líneas)</h3><div class="ph"></div><div class="dres"></div><div class="fb"></div>`;
+    wireCopy(el);
+    pasteUI($('.ph', el), {
+      expect: '__dns', key: api.key, label: 'DNS 1.2',
+      onOk: r => {
+        if (r.skipped) { feedback(el, false, 'Sin la salida no puedo comparar. Pregunta al profe.', api.next); return; }
+        const pred = S.pred.dns || [];
+        const name = { loop: '🏠 127.0.0.1', inet: '🌐 IP de Internet', unk: '❓ UnknownHost', otro: '·' };
+        let hits = 0;
+        const rows = r.rows.map((row, i) => {
+          if (!row) return `<tr><td><code>${esc(DNS_N[i])}</code></td><td>${name[pred[i]] || '—'}</td><td colspan="2">no aparece</td><td></td></tr>`;
+          const good = pred[i] === row.kind; if (good) hits++;
+          return `<tr class="${good ? 'g' : ''}"><td><code>${esc(DNS_N[i])}</code></td><td>${name[pred[i]] || '—'}</td><td>${row.ip ? '<code>' + esc(row.ip) + '</code>' : name[row.kind]}</td><td>${row.ms != null ? row.ms + ' ms' : ''}</td><td>${good ? '🎯' : '🔁'}</td></tr>`;
+        }).join('');
+        const ex = r.rows[2], ex2 = r.rows[3];
+        let msg = `${hits}/5 predicciones acertadas.`;
+        if (ex && ex.kind === 'unk') msg += ' Sin Internet, example.com no se resuelve (con Internet daría una IP).';
+        if (ex && ex2 && ex.ms != null && ex2.ms != null && ex2.ms <= ex.ms) msg += ' La 2.ª consulta tarda menos: 🗃️ caché.';
+        $('.dres', el).innerHTML = `<table class="dt"><tr><th>Nombre</th><th>Predije</th><th>Real</th><th>ms</th><th></th></tr>${rows}</table>`;
+        S.data.dnsExc = 'UnknownHostException';
+        award(15 + 2 * hits);
+        feedback(el, true, esc(msg), api.next);
+      }
+    });
+  };
+
+  C.sim = (el, s, api) => {
+    el.innerHTML = `<div class="simtag">🎮 SIMULACIÓN · así lo hace el sistema operativo · aquí NO se ejecuta Java</div>
+      <div class="simstage">${who(CLIO(), 'Clío', '192.168.1.35')}<div class="road"><div class="lane"></div><div class="timer"></div></div>${who(SERVO(), 'Servo', '<span class="sst">192.168.1.20 : 6000</span>')}</div>
+      <div class="simres"><p class="lab">Elige un caso y mira qué paquetes viajan</p></div>
+      <div class="scen"><button class="opt" data-k="ok"><span class="ic">🟢</span><span>Servo escuchando</span></button><button class="opt" data-k="rst"><span class="ic">🔴</span><span>Puerto cerrado</span></button><button class="opt" data-k="drop"><span class="ic">⚫</span><span>Nadie contesta (192.0.2.1)</span></button></div>
+      <button class="btn go" disabled>Seguir ▶ <small>(prueba los 3)</small></button>`;
+    const lane = $('.lane', el), res = $('.simres', el), timer = $('.timer', el), seen = new Set();
+    let busy = false;
+    async function pkt(label, dir, cls = '', lost = false) {
+      const p = h(`<div class="pkt ${cls}">${label}</div>`); lane.appendChild(p);
+      const from = dir > 0 ? '0%' : 'calc(100% - 90px)', to = dir > 0 ? 'calc(100% - 90px)' : '0%';
+      const frames = lost ? [{ left: from, opacity: 1 }, { left: 'calc(50% - 45px)', opacity: 1, offset: .75 }, { left: 'calc(55% - 45px)', opacity: 0 }] : [{ left: from }, { left: to }];
+      await p.animate(frames, { duration: T(lost ? 1100 : 850), easing: 'ease-in-out', fill: 'forwards' }).finished;
+      if (lost) p.textContent = '💨'; else p.classList.add('arr');
+      await wait(200);
+    }
+    $$('.scen .opt', el).forEach(b => b.onclick = async () => {
+      if (busy) return; busy = true; lane.innerHTML = ''; timer.textContent = ''; res.innerHTML = '<p class="lab">…</p>';
+      $('.sst', el).textContent = b.dataset.k === 'drop' ? '(no hay nadie)' : b.dataset.k === 'rst' ? '192.168.1.20 : 6000 🚫' : '192.168.1.20 : 6000 👂';
+      const k = b.dataset.k;
+      if (k === 'ok') { await pkt('SYN', 1); await pkt('SYN+ACK', -1, 'g'); await pkt('ACK', 1); res.innerHTML = '<p class="r ok">✅ Conectada: <code>new Socket(…)</code> termina sin error. 3 paquetes.</p>'; }
+      if (k === 'rst') { await pkt('SYN', 1); await pkt('RST', -1, 'bad'); res.innerHTML = '<p class="r bad">🚫 <code>ConnectException: Connection refused</code> · al instante: alguien dice «no».</p>'; }
+      if (k === 'drop') {
+        const tm = (async () => { for (let i = 1; i <= 30; i++) { await wait(90); timer.textContent = (i / 10).toFixed(1) + ' s'; } })();
+        await pkt('SYN', 1, '', true); await pkt('SYN', 1, '', true); await tm;
+        res.innerHTML = '<p class="r warn">⏱️ <code>SocketTimeoutException: Connect timed out</code> a los 3 s (con <code>connect(…, 3000)</code>). Sin tiempo máximo: ~21 s.</p>';
+      }
+      b.classList.add('right'); seen.add(k); busy = false;
+      if (seen.size === 3) { $('.go', el).disabled = false; $('.go small', el).textContent = ''; }
+    });
+    $('.go', el).onclick = () => { award(10); api.next(); };
+  };
+
+  function protoHTML(rows, loop) {
+    return `<div class="proto"><div class="phd">${who(CLIO(), 'Clío', 'cliente')}<div></div>${who(SERVO(), 'Servo', 'servidor')}</div>
+      ${rows.map((r, i) => `<div class="pr2 ${r[0] === 'S' ? 's2c' : 'c2s'}${r[3] ? ' inloop' : ''}"><span class="pn">${i + 1}</span><div class="arw"><span class="dato">${esc(r[1])}</span><span class="met">${esc(r[2] || '')}</span></div></div>`).join('')}
+      ${loop ? `<div class="loopnote">🔁 ${esc(loop)}</div>` : ''}</div>`;
+  }
+  C.proto = (el, s, api) => {
+    el.innerHTML = `<h3 class="q">${esc(s.title)}</h3>${protoHTML(s.rows)}<p class="tip">Lo que uno escribe, el otro lo lee: en el mismo orden y con el mismo método.</p><button class="btn go">Lo tengo ▶</button>`;
+    $('.go', el).onclick = () => { award(5); api.next(); };
+  };
+
+  C.code = (el, s, api) => {
+    const used = S.hints[api.key] || 0;
+    const lv = s.key != null && S.lvl[s.key] != null ? LEVEL_NAMES[S.lvl[s.key]] : '';
+    el.innerHTML = `<div class="codehead"><span class="file">📄 ${esc(s.file)}</span>${lv ? `<span class="lvl">⭐ ${esc(lv)}</span>` : ''}<h3 class="q">${esc(s.todo)}</h3></div>
+      ${s.key && S.design[s.key] ? designDiagram(S.lvl[s.key], S.design[s.key]) : ''}
+      ${s.hints.length ? `<div class="hints">${s.hints.map((x, i) => `<div class="hint${i < used ? ' open' : ''}" data-i="${i}"><button>💡 Pista ${i + 1} <small>−3 🧱</small></button><p>${esc(x)}</p></div>`).join('')}</div>` : ''}
+      ${s.noRun ? `<button class="btn go">${esc(s.btn || 'Seguir ▶')}</button>` : `${termsHTML(s.cmds)}<h3 class="q sm">${esc(s.ask)}</h3><div class="ph"></div>`}<div class="fb"></div>`;
+    wireCopy(el);
+    $$('.hint button', el).forEach(b => b.onclick = () => {
+      const d = b.parentElement, i = +d.dataset.i;
+      if (d.classList.contains('open')) return;
+      if (i > (S.hints[api.key] || 0)) { toast('Primero la pista ' + ((S.hints[api.key] || 0) + 1)); return; }
+      d.classList.add('open'); S.hints[api.key] = i + 1; save(); if (!replay) { S.pts = Math.max(0, S.pts - 3); hud(); }
+    });
+    if (s.noRun) { $('.go', el).onclick = () => api.next(); return; }
+    pasteUI($('.ph', el), {
+      expect: s.expect, key: api.key, label: s.ev || s.todo, ctx: () => ({ level: S.lvl[s.key] || 0 }),
+      onOk: r => {
+        if (r.ok) award(Math.max(8, 20 - 3 * (S.hints[api.key] || 0)));
+        let extra = '';
+        if (r.ok && s.expect === 'chat21' && S.data.said) extra = `<div class="bubble">${who(CLIO(), 'Clío')}<div class="sb">«${esc(S.data.said)}»</div>${who(SERVO(), 'Servo')}</div>`;
+        if (r.ok && s.expect === 'quiz') extra = `<div class="art big">${S.data.quiz === 'fallo' ? '❌' : '🏅'}</div>`;
+        const f = h(`<div>${extra}</div>`); $('.fb', el).before(f);
+        feedback(el, r.ok, r.ok ? esc(s.ok) : 'Sigue: pregunta tu duda al profe cuando pase.', api.next);
+      }
+    });
+  };
+
+  const LEVEL_NAMES = ['Básico · Eco', 'Intermedio · Conversación', 'Avanzado · Turnos'];
+  C.level = (el, s, api) => {
+    el.innerHTML = `<h3 class="q">Elige tu nivel</h3><div class="levels">${s.opts.map((o, i) => `<button class="lvcard" data-i="${i}"><span class="ic">${o[0]}</span><b>${esc(o[1])}</b><p>${esc(o[2])}</p></button>`).join('')}</div>`;
+    $$('.lvcard', el).forEach(b => b.onclick = () => { S.lvl[s.key] = +b.dataset.i; save(); api.next(); });
+  };
+
+  const DQ = [
+    ['¿Quién habla primero?', ['Servo (saludo)', 'Clío']],
+    ['¿Qué se envía y con qué método?', ['Texto · writeUTF / readUTF', 'Número · writeInt / readInt']],
+    ['¿Cuántos mensajes? ¿Hasta cuándo?', ['3 mensajes', 'Hasta que Clío escribe FIN', 'Por turnos, hasta que alguien escribe FIN']],
+    ['¿Cómo termina cada programa?', ['Tras el 3.er eco, los dos cierran', 'Servo contesta ADIÓS y los dos cierran', 'Quien escribe FIN lo envía y los dos cierran']]
+  ];
+  const DOK = [[null, 0, 0, 0], [null, 0, 1, 1], [1, 0, 2, 2]];
+  function designDiagram(lvl, a) {
+    if (!a || a.some(x => x == null)) return '';
+    const m = a[1] === 1 ? 'writeInt ➜ readInt' : 'writeUTF ➜ readUTF';
+    const rows = [];
+    if (a[0] === 0) rows.push(['S', 'saludo', m]);
+    if (a[2] === 2) { rows.push(['C', 'mensaje de Clío', m, 1]); rows.push(['S', 'mensaje de Servo', m, 1]); }
+    else { rows.push(['C', 'mensaje', m, 1]); rows.push(['S', a[2] === 1 ? '«Eco n: …»' : 'eco en MAYÚSCULAS + nº', m, 1]); }
+    if (a[3] === 1) rows.push(['S', 'ADIÓS', m]);
+    const loop = a[2] === 0 ? 'los pasos marcados se repiten 3 veces' : a[2] === 1 ? 'se repiten hasta FIN' : 'se repiten por turnos hasta FIN';
+    return protoHTML(rows, loop);
+  }
+  C.design = (el, s, api) => {
+    const lvl = S.lvl[s.key] || 0, a = (S.design[s.key] || [null, null, null, null]).slice();
+    el.innerHTML = `<div class="codehead"><span class="lvl">⭐ ${esc(LEVEL_NAMES[lvl])}</span><h3 class="q">Primero el protocolo, después el código</h3></div>
+      <div class="design"><div class="dqs">${DQ.map((q, qi) => `<div class="dq" data-q="${qi}"><b>${esc(q[0])}</b><div>${q[1].map((o, oi) => `<button class="chip${a[qi] === oi ? ' sel' : ''}" data-q="${qi}" data-o="${oi}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div><div class="dgm"></div></div>
+      <div class="prow"><button class="btn chk">Comprobar mi protocolo ✔</button></div><div class="fb"></div>`;
+    const draw = () => { $('.dgm', el).innerHTML = designDiagram(lvl, a) || '<p class="lab">Tu diagrama aparecerá aquí 👀</p>'; };
+    draw();
+    $$('.dq .chip', el).forEach(c => c.onclick = () => {
+      const q = +c.dataset.q; a[q] = +c.dataset.o;
+      $$(`.chip[data-q="${q}"]`, el).forEach(x => x.classList.toggle('sel', x === c)); $$('.dq', el).forEach(x => x.classList.remove('bad')); draw();
+    });
+    let tries = 0;
+    $('.chk', el).onclick = () => {
+      if (a.some(x => x == null)) { toast('Contesta las 4 preguntas'); return; }
+      const want = DOK[lvl], bad = want.map((w, i) => w != null && a[i] !== w);
+      if (!bad.some(Boolean)) {
+        S.design[s.key] = a; save(); $('.prow', el).remove(); sfx('ok'); award(tries ? 8 : 15);
+        feedback(el, true, '¡Protocolo listo! Ahora prográmalo igual que tu diagrama.', api.next);
+      } else {
+        tries++; sfx('bad');
+        $$('.dq', el).forEach((d, i) => d.classList.toggle('bad', bad[i]));
+        toast(a[1] === 1 ? '¿Texto con writeInt? Acuérdate de E6 😉' : 'Revisa las preguntas en rojo: ¿encajan con tu nivel?');
+        if (tries >= 3) { S.design[s.key] = want.map((w, i) => w == null ? a[i] : w); save(); $('.prow', el).remove(); feedback(el, false, 'Te lo dejo encajado con tu nivel. Fíjate en el diagrama antes de programar.', api.next); draw(); }
+      }
+    };
+  };
+
+  C.input = (el, s, api) => {
+    el.innerHTML = `<h3 class="q">${esc(s.q)}</h3><input class="inp" maxlength="40" placeholder="${esc(s.ph)}" value="${esc(S.data[s.key] || '')}"><button class="btn go" disabled>Seguir ▶</button>`;
+    const i = $('.inp', el), g = $('.go', el);
+    const upd = () => { g.disabled = !i.value.trim(); };
+    i.oninput = upd; upd(); i.focus();
+    g.onclick = () => { S.data[s.key] = i.value.trim(); save(); api.next(); };
+  };
+
+  C.check = (el, s, api) => {
+    el.innerHTML = `<div class="checks">${s.items.map((t, i) => `<label class="ck"><input type="checkbox" data-i="${i}"><span>${esc(fill(t))}</span></label>`).join('')}</div><div class="prow"><button class="btn go" disabled>Seguir ▶</button><button class="btn ghost part">Aún no todo ⏭</button></div>`;
+    const boxes = $$('input', el), g = $('.go', el);
+    boxes.forEach(b => b.onchange = () => { g.disabled = !boxes.every(x => x.checked); if (b.checked) sfx('pop'); });
+    g.onclick = () => { award(5 * boxes.length); api.next(); };
+    $('.part', el).onclick = () => { S.skip[api.key] = 1; save(); api.next(); };
+  };
+
+  C.semaforo = (el, s, api) => {
+    const cur = S.sem[s.key] || {};
+    el.innerHTML = `<h3 class="q">¿Cómo vas?</h3><div class="sema">${[['v', '🟢', 'Verde', 'Todo resuelto'], ['a', '🟡', 'Amarillo', '1 o 2 dudas'], ['r', '🔴', 'Rojo', 'No me funciona']].map(x => `<button class="light ${x[0]}${cur.c === x[0] ? ' sel' : ''}" data-c="${x[0]}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div><div class="semx"></div><button class="btn go" ${cur.c ? '' : 'disabled'}>Seguir ▶</button>`;
+    const x = $('.semx', el);
+    const show = c => {
+      x.innerHTML = c === 'a' ? `<textarea class="inp" maxlength="200" placeholder="¿Qué duda tienes? (se la enseñas al profe)">${esc(cur.note || '')}</textarea>` : c === 'r' ? '<p class="warn big2">🙋 Levanta la mano ahora: el profe viene.</p>' : '<p class="ok2">🚀 ¡Genial! Si te sobra tiempo, haz los niveles opcionales.</p>';
+    };
+    if (cur.c) show(cur.c);
+    $$('.light', el).forEach(b => b.onclick = () => { cur.c = b.dataset.c; $$('.light', el).forEach(y => y.classList.toggle('sel', y === b)); show(cur.c); $('.go', el).disabled = false; });
+    $('.go', el).onclick = () => { const t = $('textarea', x); if (t) cur.note = t.value.trim(); S.sem[s.key] = cur; save(); award(5); api.next(); };
+  };
+
+  function evLine(k) {
+    if (S.ev[k]) return `<code>${esc(S.ev[k].line)}</code>`;
+    return S.skip[k] ? '<span class="amb">⏭ saltado</span>' : '<span class="mute">— sin hacer</span>';
+  }
+  C.recap = (el, s, api) => {
+    const lab = ['🔌 Conexión 1.1 (puerto de Clío)', '🔎 DnsBrick: nombre inexistente', '⏱️ 192.0.2.1 con tiempo máximo'];
+    el.innerHTML = `<h3 class="q">Tus pruebas de la pieza 1</h3><div class="recap">${s.keys.map((k, i) => `<div class="rc"><b>${lab[i]}</b>${k === 'c6:3' && S.ev[k] ? `<code>${esc(S.ev[k].line)}</code>` : evLine(k)}</div>`).join('')}</div>
+      <div class="bigdata"><div><span>Puerto de Clío</span><b>${esc(S.data.port || '—')}</b><small>lo eligió su sistema</small></div><div><span>Excepción DNS</span><b>${S.data.dnsExc ? 'UnknownHost' : '—'}</b></div><div><span>192.0.2.1</span><b>${S.data.ms192 ? S.data.ms192 + ' ms' : '—'}</b><small>connect(…, 3000)</small></div></div>
+      <button class="btn go">Seguir ▶</button>`;
+    $('.go', el).onclick = () => api.next();
+  };
+
+  C.bytes = (el, s, api) => {
+    const H = [['00', 'longitud…'], ['04', '…= 4 letras'], ['48', 'H'], ['6F', 'o'], ['6C', 'l'], ['61', 'a']];
+    const I = [['00', ''], ['00', ''], ['07', ''], ['EA', '']];
+    el.innerHTML = `<h3 class="q">Así viajan los bytes</h3><p class="lab">Toca los ladrillos de writeUTF("Hola")</p>
+      <div class="brow"><code>writeUTF("Hola")</code><div class="tiles">${H.map((b, i) => `<button class="tile t1" data-m="${esc(b[1])}" data-i="${i}">${b[0]}<small></small></button>`).join('')}</div></div>
+      <div class="brow"><code>writeInt(2026)</code><div class="tiles">${I.map(b => `<span class="tile">${b[0]}</span>`).join('')}</div><small class="mute">4 bytes: 0x000007EA = 2026</small></div>
+      <div class="bq hidden"><h3 class="q sm">Servo hace readUTF() de lo que envió writeInt(2026). Lee la longitud en los 2 primeros bytes: 00 00. ¿Qué recibe?</h3>${optsHTML([['🫥', 'Texto vacío (0 letras)'], ['🔢', '«2026»'], ['💥', 'Una excepción']], 'small')}</div><div class="fb"></div>`;
+    let seen = 0;
+    $$('.t1', el).forEach(t => t.onclick = () => { if (!t.classList.contains('on')) { t.classList.add('on'); $('small', t).textContent = t.dataset.m; seen++; sfx('pop'); if (seen >= 4) $('.bq', el).classList.remove('hidden'); } });
+    let locked = false, tries = 0;
+    $$('.bq .opt', el).forEach(b => b.onclick = () => {
+      if (locked) return;
+      if (+b.dataset.i === 0) { locked = true; b.classList.add('right'); award(tries ? 4 : 10); feedback(el, true, 'Exacto: por eso E6 da «El cliente dice:» vacío y sin avisar.', api.next); }
+      else { tries++; b.classList.add('wrong'); b.disabled = true; sfx('bad'); }
+    });
+  };
+
+  C.eqviz = (el, s, api) => {
+    el.innerHTML = `<h3 class="q">Dos «clio» en memoria</h3><div class="eq"><div class="box a"><small>USUARIOS[1]</small><b>"clio"</b><span class="addr">caja @1A2B</span></div><div class="vs">?</div><div class="box b"><small>de readUTF()</small><b>"clio"</b><span class="addr">caja @7F3C</span></div></div>
+      <div class="prow"><button class="btn eqb" data-k="eq">==</button><button class="btn eqb" data-k="equals">.equals()</button></div><div class="eqres"></div><button class="btn go" disabled>Seguir ▶</button>`;
+    const done = new Set();
+    $$('.eqb', el).forEach(b => b.onclick = async () => {
+      const k = b.dataset.k, vs = $('.vs', el), res = $('.eqres', el);
+      $$('.box', el).forEach(x => x.classList.remove('hla', 'hlt'));
+      if (k === 'eq') { $$('.box', el).forEach(x => x.classList.add('hla')); vs.textContent = '=='; await wait(700); res.innerHTML = '<p class="r bad">== compara las CAJAS: @1A2B ≠ @7F3C → <b>false</b> ❌</p>'; }
+      else { $$('.box', el).forEach(x => x.classList.add('hlt')); vs.textContent = 'equals'; await wait(700); res.innerHTML = '<p class="r ok">equals compara el TEXTO: c-l-i-o = c-l-i-o → <b>true</b> ✅</p>'; }
+      done.add(k); sfx('pop'); if (done.size === 2) $('.go', el).disabled = false;
+    });
+    $('.go', el).onclick = () => { award(10); api.next(); };
+  };
+
+  const EVROWS = [
+    ['🔌 Connect', 'Conexión, IP privada o de otro PC, y timeout con 192.0.2.1', ['c2:3', 'c8:2:priv', 'c8:2:peer', 'c8:2:doc']],
+    ['🔎 DNS', 'Los 5 nombres con su IP o su excepción', ['c6:3']],
+    ['💬 Chat 2.1', 'Saludo y respuesta, y E5, E6 y E7', ['h3:1', 'h4:0', 'h4:1', 'h4:2']],
+    ['📜 Chat 2.2', 'Tu reto (mejor con el servidor de otra persona)', ['h6:2']],
+    ['🔐 Service 3.1', 'Los 5 casos de acceso', ['s3:1:ok', 's3:1:pass', 's3:1:user', 's3:1:mayus', 's3:1:vacio']],
+    ['🎤 Quiz 3.2', 'Cliente con los 3 pasos (aunque falle)', ['s4:1']]
+  ];
+  C.evidence = (el, s, api) => {
+    S.sem.fin = S.sem.fin || {};
+    el.innerHTML = `<h3 class="q">Enséñaselo a tu pareja: uno ejecuta, el otro comprueba</h3><p class="lab">Marca tu semáforo en cada fila · formativo, no cuenta para nota</p>
+      <div class="evb">${EVROWS.map((r, i) => {
+        const n = r[2].filter(k => S.ev[k]).length;
+        return `<div class="evr"><div class="evh"><b>${r[0]}</b><small>${esc(r[1])}</small><span class="evn">${n}/${r[2].length}</span></div><div class="evl">${r[2].map(evLine).join('')}</div>
+        <div class="evs">${['v', 'a', 'r'].map(c => `<button class="dot ${c}${S.sem.fin[i] === c ? ' sel' : ''}" data-r="${i}" data-c="${c}">${{ v: '🟢', a: '🟡', r: '🔴' }[c]}</button>`).join('')}</div></div>`;
+      }).join('')}</div>
+      <div class="seen"><span>Lo ha visto:</span><input class="inp sm" maxlength="40" placeholder="nombre de tu pareja" value="${esc(S.data.seenBy || S.data.peer || '')}"></div>
+      <button class="btn go">Seguir ▶</button>`;
+    $$('.evs .dot', el).forEach(d => d.onclick = () => { S.sem.fin[d.dataset.r] = d.dataset.c; save(); $$(`.dot[data-r="${d.dataset.r}"]`, el).forEach(x => x.classList.toggle('sel', x === d)); });
+    $('.go', el).onclick = () => { S.data.seenBy = $('.seen input', el).value.trim(); save(); award(20); api.next(); };
+  };
+
+  C.ticket = (el, s, api) => {
+    el.innerHTML = `<h3 class="q">🎟️ Ticket de salida</h3>
+      <label class="tk"><b>La excepción que más me ha costado y qué la provoca</b><textarea class="inp" maxlength="300">${esc(S.ticket.a || '')}</textarea></label>
+      <label class="tk"><b>Lo que quiero repasar en PSP03 (17/12)</b><textarea class="inp" maxlength="300">${esc(S.ticket.b || '')}</textarea></label>
+      <button class="btn go">Entregar ticket ▶</button>`;
+    $('.go', el).onclick = () => { const t = $$('textarea', el); S.ticket = { a: t[0].value.trim(), b: t[1].value.trim() }; save(); award(10); api.next(); };
+  };
+
+  C.trophy = (el, s, api) => {
+    const fin = STATIONS[stIdx('fin')], bs = S.badges.concat(S.done.fin ? [] : [fin.badgeIcon + ' ' + fin.badgeName]);
+    el.innerHTML = `<div class="trophy"><div class="tr">🏆</div><h2>¡${esc(S.name)}, eres Developer de Network City!</h2><p class="big">${S.pts} 🧱 · ${bs.length} insignias</p>
+      <div class="badges">${bs.map(b => `<span class="bdg">${b}</span>`).join('')}</div>
+      <p class="lab">En PSP04, el segundo concursante ya no esperará: llegan los hilos 🧵</p>
+      <div class="prow"><button class="btn dl">⬇️ Descargar mis evidencias (.txt)</button><button class="btn ghost cpy">📋 Copiar</button></div>
+      <button class="btn go">Terminar ▶</button></div>`;
+    confetti(60); sfx('win');
+    $('.dl', el).onclick = downloadEv; $('.cpy', el).onclick = copyEv;
+    $('.go', el).onclick = () => api.next();
+  };
+
+  /* ----------------------------------------------------------- pantallas */
+  function stIdx(id) { return STATIONS.findIndex(s => s.id === id); }
+  function unlocked(i) { return S.unlockAll || i === 0 || !!S.done[STATIONS[i - 1].id]; }
+  function current() { const i = STATIONS.findIndex(s => !S.done[s.id]); return i < 0 ? STATIONS.length - 1 : i; }
+
+  function hud() {
+    const el = $('#hud'); if (!S) { el.classList.add('hidden'); return; }
+    el.classList.remove('hidden');
+    const zs = Object.keys(ZONES).map(z => { const all = STATIONS.filter(s => s.z === z), d = all.filter(s => S.done[s.id]).length; return `<span class="zp" style="--zc:${ZONES[z].color}" title="${ZONES[z].name}"><i>${ZONES[z].icon}</i><span class="zbar"><span style="width:${d / all.length * 100}%"></span></span></span>`; }).join('');
+    el.innerHTML = `<button class="brand" data-a="map"><span class="bk"></span>CONNECT <b>BRICK</b></button><div class="zps">${zs}</div>
+      <div class="hr"><span class="ptsw"><span id="pts">${S.pts}</span> 🧱</span>
+      <button data-a="map" title="Mapa">🗺️</button><button data-a="bag" title="Mis evidencias">🎒</button><button data-a="sos" title="Ayuda">🆘</button>
+      <button data-a="snd" title="Sonido">${S.sound ? '🔊' : '🔈'}</button><button data-a="pin" title="Profe">🔒</button></div>`;
+    $$('[data-a]', el).forEach(b => b.onclick = () => ({ map: renderMap, bag: openBag, sos: openSOS, snd: () => { S.sound = !S.sound; save(); hud(); sfx('ok'); }, pin: openPin })[b.dataset.a]());
+  }
+
+  function renderStart() {
+    replay = false;
+    const prev = load();
+    $('#hud').classList.add('hidden');
+    $('#view').innerHTML = `<section class="start">
+      <div class="hero"><div class="cast">${CLIO()}${SERVO()}${DINA()}</div>
+        <h1 class="logo"><span>CONNECT</span><b>BRICK</b></h1><p class="tag">LEGO Network City · Developer Lab · PSP02 · Sockets en Java</p></div>
+      <div class="startcard">${prev && prev.name ? `
+        <button class="btn go cont">▶ Continuar · ${esc(prev.name)} · ${prev.pts} 🧱</button>
+        <button class="btn ghost new">Soy otra persona</button>` : `
+        <input class="inp nm" maxlength="30" placeholder="Tu nombre">
+        <input class="inp pr" maxlength="30" placeholder="Tu pareja (opcional)">
+        <button class="btn go st" disabled>¡A jugar! ▶</button>`}
+        <div class="honest"><span>☕ <b>Java se ejecuta en TU terminal.</b> El juego no ejecuta Java: solo comprueba lo que pegas.</span><span>🎮 Lo marcado como SIMULACIÓN es un dibujo de lo que pasa en la red.</span><span>📝 Formativo: no cuenta para nota · datos e IP ficticios.</span></div>
+      </div></section>`;
+    if (prev && prev.name) {
+      $('.cont').onclick = () => { S = prev; hud(); renderMap(); };
+      $('.new').onclick = () => confirmBox(`¿Empezar de cero? Se borrará la partida de <b>${esc(prev.name)}</b> en este PC.`, 'Sí, empezar de cero', () => { localStorage.removeItem(KEY); renderStart(); });
+    } else {
+      const nm = $('.nm'), st = $('.st');
+      nm.oninput = () => { st.disabled = !nm.value.trim(); };
+      nm.onkeydown = e => { if (e.key === 'Enter' && nm.value.trim()) st.click(); };
+      st.onclick = () => { S = blank(nm.value.trim(), $('.pr').value.trim()); save(); hud(); renderMap(true); };
+      nm.focus();
+    }
+  }
+
+  const NODES = [[90, 530], [230, 530], [370, 530], [370, 400], [230, 400], [90, 400], [90, 270], [230, 270], [370, 270],
+    [560, 165], [760, 165], [760, 295], [560, 295], [560, 425], [760, 425], [660, 540],
+    [920, 535], [1080, 535], [1080, 440], [920, 440], [1000, 190]];
+  const PLATES = { c: [28, 170, 420, 440], h: [498, 60, 324, 550], s: [862, 330, 280, 280], f: [880, 40, 240, 250] };
+
+  function renderMap(intro) {
+    replay = false; hud();
+    const cur = current();
+    const road = 'M' + NODES.slice(0, 20).concat([[845, 440], [845, 190]], NODES.slice(20)).map(p => p.join(' ')).join(' L'); /* rodea la placa Service */
+    const plates = Object.keys(PLATES).map(z => { const [x, y, w, hh] = PLATES[z]; return `<g><rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="22" fill="url(#studs)" stroke="${ZONES[z].color}" stroke-width="3" opacity=".95"/><text x="${x + 16}" y="${y + 30}" class="pl" fill="${ZONES[z].color}">${ZONES[z].icon} ${z === 'f' ? '' : (Object.keys(PLATES).indexOf(z) + 1) + ' · '}${ZONES[z].name.toUpperCase()}</text><text x="${x + 16}" y="${y + 48}" class="pls">${ZONES[z].sub}</text></g>`; }).join('');
+    const nodes = STATIONS.map((s, i) => {
+      const [x, y] = NODES[i], d = !!S.done[s.id], u = unlocked(i), c = ZONES[s.z].color, isCur = i === cur && !S.done[s.id];
+      return `<g class="nd${u ? '' : ' lock'}${isCur ? ' cur' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.t)}" transform="translate(${x} ${y})">
+        ${isCur ? `<circle r="36" class="ring" stroke="${c}"/>` : ''}<circle r="27" fill="${d ? c : u ? '#e6edf3' : '#1c2438'}" stroke="${u ? c : '#2d3752'}" stroke-width="5"/>
+        <text y="8" text-anchor="middle" class="nn" fill="${d ? '#0b0f19' : u ? '#0b0f19' : '#5b6680'}">${d ? '✔' : u ? i + 1 : '🔒'}</text>
+        <text y="48" text-anchor="middle" class="nl">${esc(s.short)}</text></g>`;
+    }).join('');
+    const [ax, ay] = NODES[cur];
+    $('#view').innerHTML = `<section class="map">
+      <svg viewBox="0 0 1160 620" class="mapsvg" role="img" aria-label="Mapa de Network City">
+        <defs><pattern id="studs" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#121829"/><circle cx="11" cy="11" r="5.5" fill="#1c2438"/><circle cx="10" cy="10" r="4" fill="#202a42"/></pattern></defs>
+        ${plates}<path d="${road}" class="road1"/><path d="${road}" class="road2"/>${nodes}
+        <g class="avatar" transform="translate(${ax - 14} ${ay - 74}) scale(.45)">${CLIO().replace('<svg ', '<svg width="64" height="104" ')}</g>
+      </svg>
+      <div class="nextbar" style="--zc:${ZONES[STATIONS[cur].z].color}">${S.done[STATIONS[cur].id] ? `<span>🏆 ¡Todo completado, ${esc(S.name)}!</span><button class="btn go" data-i="${cur}">Ver final ▶</button>` :
+        `<span class="nb1">Siguiente · ⏰ ${STATIONS[cur].time}</span><b>${cur + 1}. ${esc(STATIONS[cur].t)}</b><span class="badge ${BADGE[STATIONS[cur].badge][0]}">${BADGE[STATIONS[cur].badge][1]}</span><button class="btn go" data-i="${cur}">Jugar ▶</button>`}</div></section>`;
+    $$('.nd', $('#view')).forEach(g => {
+      const go = () => { const i = +g.dataset.i; if (!unlocked(i)) { toast('🔒 Primero termina la estación anterior'); return; } openStation(STATIONS[i].id); };
+      g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+    });
+    $('.nextbar .go').onclick = () => openStation(STATIONS[cur].id);
+    if (intro) toast(`¡Hola, ${esc(S.name)}! Empieza por la estación 1 👇`);
+  }
+
+  let at = null;
+  function openStation(id, step) {
+    const s = STATIONS[stIdx(id)];
+    replay = !!S.done[id];
+    at = { id, step: step != null ? step : (replay ? 0 : Math.min(S.stepAt[id] || 0, s.steps.length - 1)) };
+    renderStation();
+  }
+
+  function renderStation() {
+    const s = STATIONS[stIdx(at.id)], i = stIdx(at.id), st = s.steps[at.step], z = ZONES[s.z];
+    $('#view').innerHTML = `<section class="station" style="--zc:${z.color}">
+      <div class="sth"><button class="btn ghost back">🗺️</button><div class="stt"><small>${z.icon} ${z.name} · Estación ${i + 1} · ⏰ ${s.time}${replay ? ' · repaso' : ''}</small><h2>${esc(s.t)}</h2></div><span class="badge ${BADGE[s.badge][0]}">${BADGE[s.badge][1]}</span></div>
+      <div class="dots">${s.steps.map((x, k) => `<span class="${k < at.step ? 'd' : k === at.step ? 'c' : ''}"></span>`).join('')}</div>
+      <div class="card" id="card"></div>
+      <div class="stf"><button class="btn ghost sos">🆘 No me funciona</button><button class="btn ghost skip">Saltar paso ⏭</button></div></section>`;
+    $('.back').onclick = renderMap;
+    $('.sos').onclick = openSOS;
+    $('.skip').onclick = () => confirmBox('¿Saltar este paso? Quedará en <b>ámbar</b> en tus evidencias.', 'Saltar ⏭', () => { S.skip[at.id + ':' + at.step] = 1; save(); next(); });
+    const card = $('#card');
+    const api = { key: at.id + ':' + at.step, next };
+    (C[st.type] || C.scene)(card, st, api);
+    card.classList.add('in');
+    window.scrollTo({ top: 0 });
+  }
+
+  function next() {
+    const s = STATIONS[stIdx(at.id)];
+    if (!replay) S.stepAt[at.id] = at.step + 1;
+    save();
+    if (at.step + 1 < s.steps.length) { at.step++; renderStation(); return; }
+    finishStation(s);
+  }
+
+  function finishStation(s) {
+    const first = !S.done[s.id];
+    S.done[s.id] = true;
+    if (first && s.badgeName) S.badges.push(s.badgeIcon + ' ' + s.badgeName);
+    save(); hud();
+    if (s.id === 'fin') { renderMap(); return; }
+    const i = stIdx(s.id), nx = STATIONS[i + 1];
+    confetti(); sfx('win');
+    modal(`<div class="done"><div class="dn">🧱✨</div><h2>¡Estación ${i + 1} completada!</h2>${first && s.badgeName ? `<p class="newb">Nueva insignia: <b>${s.badgeIcon} ${esc(s.badgeName)}</b></p>` : ''}<p class="big">${S.pts} 🧱</p>
+      ${nx ? `<p class="lab">Siguiente: ${nx.z !== s.z ? `<b>¡Nueva zona: ${ZONES[nx.z].icon} ${ZONES[nx.z].name}!</b> · ` : ''}${esc(nx.t)} · ⏰ ${nx.time}</p>` : ''}
+      <div class="prow">${nx ? '<button class="btn go nx">Siguiente ▶</button>' : ''}<button class="btn ghost mp">🗺️ Mapa</button></div></div>`, m => {
+      const nxb = $('.nx', m); if (nxb) nxb.onclick = () => { closeModal(); openStation(nx.id); };
+      $('.mp', m).onclick = () => { closeModal(); renderMap(); };
+    });
+  }
+
+  /* ----------------------------------------------------------- ventanas */
+  function modal(html, wire, cls = '') {
+    const m = $('#modal'); m.className = 'show ' + cls;
+    m.innerHTML = `<div class="mbox"><button class="mx" title="Cerrar">✕</button>${html}</div>`;
+    $('.mx', m).onclick = closeModal;
+    m.onclick = e => { if (e.target === m) closeModal(); };
+    if (wire) wire(m);
+  }
+  function closeModal() { const m = $('#modal'); m.className = ''; m.innerHTML = ''; }
+  function confirmBox(html, yes, fn) {
+    modal(`<p class="big">${html}</p><div class="prow"><button class="btn go y">${yes}</button><button class="btn ghost n">Cancelar</button></div>`, m => { $('.y', m).onclick = () => { closeModal(); fn(); }; $('.n', m).onclick = closeModal; });
+  }
+  function openSOS() {
+    modal(`<h2>🆘 ¿Qué te sale?</h2><div class="sosg">${SOS.map(x => `<div class="sosc"><span class="ic">${x[0]}</span><b>${esc(x[1])}</b><p>${esc(x[2])}</p></div>`).join('')}</div>
+      <div class="howrun"><b>Cómo se ejecuta:</b> dos terminales en la carpeta de la pieza · <b>primero el servidor</b> · <code>java Archivo.java</code> (JDK 21+) · parar: <b>Ctrl+C</b>.<br>Si nada funciona: trabaja con tu pareja y levanta la mano 🙋</div>`, null, 'wide');
+  }
+  function evText() {
+    const L = [`CONNECT BRICK · PSP02 · evidencias de ${S.name}${S.pair ? ' (pareja: ' + S.pair + ')' : ''}`, new Date().toLocaleString('es-ES'), `Ladrillos: ${S.pts} · Insignias: ${S.badges.join(', ') || '—'}`, ''];
+    STATIONS.forEach((s, i) => {
+      const keys = Object.keys(S.ev).filter(k => k.split(':')[0] === s.id);
+      const sk = Object.keys(S.skip).filter(k => k.split(':')[0] === s.id);
+      if (!keys.length && !sk.length && !S.done[s.id]) return;
+      L.push(`[${i + 1}] ${s.t} ${S.done[s.id] ? '✔' : ''}`);
+      keys.forEach(k => L.push(`   ${S.ev[k].label ? S.ev[k].label + ': ' : ''}${S.ev[k].line}`));
+      sk.forEach(k => L.push(`   (saltado ${k})`));
+    });
+    const sm = { v: 'verde', a: 'amarillo', r: 'rojo' };
+    if (S.sem.p1) L.push('', `Semáforo pieza 1: ${sm[S.sem.p1.c]}${S.sem.p1.note ? ' · ' + S.sem.p1.note : ''}`);
+    if (S.sem.p2) L.push(`Semáforo pieza 2: ${sm[S.sem.p2.c]}${S.sem.p2.note ? ' · ' + S.sem.p2.note : ''}`);
+    if (S.sem.fin) L.push('Comprobación final: ' + EVROWS.map((r, i) => r[0].replace(/^\S+\s/, '') + ' ' + (sm[S.sem.fin[i]] || '—')).join(' · '));
+    if (S.data.seenBy) L.push('Lo ha visto: ' + S.data.seenBy);
+    if (S.ticket.a || S.ticket.b) L.push('', 'Ticket de salida:', '  ' + (S.ticket.a || '—'), '  PSP03: ' + (S.ticket.b || '—'));
+    return L.join('\r\n');
+  }
+  function downloadEv() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + evText()], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'PSP02_evidencias_' + (S.name || 'alumno').replace(/[^\wáéíóúñü-]+/gi, '_') + '.txt';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function copyEv() {
+    const t = evText();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('📋 Copiado'), () => toast('No se pudo copiar: usa Descargar'));
+    else toast('Usa Descargar');
+  }
+  function openBag() {
+    const rows = EVROWS.map(r => `<div class="evr"><div class="evh"><b>${r[0]}</b><small>${esc(r[1])}</small></div><div class="evl">${r[2].map(evLine).join('')}</div></div>`).join('');
+    modal(`<h2>🎒 Mis evidencias</h2><p class="lab">${esc(S.name)} · ${S.pts} 🧱 · ${S.badges.join(' ') || 'sin insignias aún'}</p><div class="evb">${rows}</div>
+      <div class="prow"><button class="btn dl">⬇️ Descargar (.txt)</button><button class="btn ghost cpy">📋 Copiar</button></div>`, m => { $('.dl', m).onclick = downloadEv; $('.cpy', m).onclick = copyEv; }, 'wide');
+  }
+  function openPin() {
+    modal(`<h2>🔒 Panel del profe</h2><input class="inp pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><div class="prow"><button class="btn go ok">Entrar</button></div>`, m => {
+      const go = () => {
+        if ($('.pin', m).value !== PIN) { toast('PIN incorrecto'); return; }
+        const tbl = STATIONS.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.t)}</td><td>${S.done[s.id] ? '✔' : '—'}</td><td>${Object.keys(S.skip).filter(k => k.startsWith(s.id + ':')).length || ''}</td></tr>`).join('');
+        $('.mbox', m).innerHTML = `<button class="mx">✕</button><h2>🔒 Panel del profe · ${esc(S.name)}</h2><p class="lab">${S.pts} 🧱 · predicciones: ${Object.keys(S.pred).length} · evidencias: ${Object.keys(S.ev).length}</p>
+          <table class="dt"><tr><th>#</th><th>Estación</th><th>Hecha</th><th>Saltos</th></tr>${tbl}</table>
+          <div class="prow"><button class="btn go ua">${S.unlockAll ? '🔒 Volver a bloquear' : '🔓 Desbloquear todo'}</button><button class="btn ghost rs">🗑️ Borrar partida</button></div>`;
+        $('.mx', m).onclick = closeModal;
+        $('.ua', m).onclick = () => { S.unlockAll = !S.unlockAll; save(); closeModal(); renderMap(); };
+        $('.rs', m).onclick = () => confirmBox('¿Borrar la partida de este PC?', 'Borrar', () => { localStorage.removeItem(KEY); S = null; renderStart(); });
+      };
+      $('.ok', m).onclick = go; $('.pin', m).onkeydown = e => { if (e.key === 'Enter') go(); }; $('.pin', m).focus();
+    });
+  }
+
+  /* para las pruebas automáticas */
+  window.CB = { state: () => S, stations: STATIONS, open: openStation, map: () => renderMap(), start: renderStart, where: () => at, text: () => evText() };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  renderStart();
+})();
+
+</script>
+</body>
+</html>
