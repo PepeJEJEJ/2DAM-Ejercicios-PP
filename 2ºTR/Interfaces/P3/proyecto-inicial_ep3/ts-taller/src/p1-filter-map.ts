@@ -24,13 +24,19 @@ for (const p of piezas) {
 console.log(`Con for: ${azulesFor.length} azules`);
 
 // A · Lo mismo con filter, en una línea
+const azulesFilter = piezas.filter((p) => p.color === "azul");
+console.log(`Con filter: ${azulesFilter.length} azules`);
 
 
 // B · Con map, solo los nombres
+const nombresPiezas = piezas.map((p) => p.nombre);
+console.log(nombresPiezas);
 
 
 // C · Una función que recibe la pieza desestructurada
-
+const descripcionPieza = ({ nombre, precio }: Pieza): string =>
+  `${nombre}: ${precio} €`;
+console.log(piezas.map(descripcionPieza));
 
 
 // ════════════════ TÚ ════════════════
@@ -52,11 +58,19 @@ const alumnos: Alumno[] = [
 // PASO 1 · Con filter, guarda los alumnos de DAM y, aparte, los mayores de 21.
 //   Alumnos de DAM: 3
 //   Mayores de 21: 3
+const alumnosDAM = alumnos.filter((alumno) => alumno.curso === "DAM");
+const alumnosMayores21 = alumnos.filter((alumno) => alumno.edad > 21);
+console.log(`Alumnos de DAM: ${alumnosDAM.length}`);
+console.log(`Mayores de 21: ${alumnosMayores21.length}`);
 
 
 // PASO 2 · Con map, convierte cada alumno en una frase y escribe las cinco.
 //   Ana tiene 20 años
 //   Luis tiene 23 años ...
+const frasesAlumnos = alumnos.map(
+  ({ nombre, edad }) => `${nombre} tiene ${edad} años`,
+);
+console.log(frasesAlumnos);
 
 
 // PASO 3 · Termina la función ficha: si notas es undefined, devuelve «Luis: sin notas»;
@@ -70,10 +84,17 @@ const media = (notas: number[]): number => {
 };
 
 const ficha = ({ nombre, notas }: Alumno): string => {
-  return `${nombre}: ...`;
+  return notas === undefined
+    ? `${nombre}: sin notas`
+    : `${nombre}: media ${media(notas).toFixed(2)}`;
 };
 console.log(alumnos.map(ficha));
 
 
 // SI TE SOBRA TIEMPO · Encadena filter y map para escribir: DAM: Ana, Marta, Lucía
 //   Pista: un array de textos se une con .join(", ")
+const nombresDAM = alumnos
+  .filter((alumno) => alumno.curso === "DAM")
+  .map((alumno) => alumno.nombre)
+  .join(", ");
+console.log(`DAM: ${nombresDAM}`);

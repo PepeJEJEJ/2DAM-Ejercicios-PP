@@ -1,5 +1,4 @@
-// @ts-nocheck
-// ↑ Borra la línea 1 y ejecuta npm run check: verás dos fallos de tipos.
+// Ejecuta npm run check para comprobar los errores de tipos reparados.
 //
 // REPARAMOS JUNTOS · Hay 4 fallos: 2 los encuentra npm run check y 2 no.
 // Ejecutar: node src/p3-reparar.ts
@@ -17,19 +16,19 @@ interface Pieza {
 
 const almacen: Pieza[] = [
   { nombre: "Ladrillo 2x4", precio: 10, color: "rojo" },
-  { nombre: "Placa 4x4", precio: "20" },
+  { nombre: "Placa 4x4", precio: 20 },
 ];
 
-const colores = almacen.map((p) => p.color.toUpperCase());
+const colores = almacen.map((p) => p.color?.toUpperCase() ?? "SIN COLOR");
 console.log(`Colores: ${colores.join(", ")}`);
 
 // En rebajas, el ladrillo cuesta la mitad (el del almacén, no)
-const rebajado = almacen[0];
+const rebajado = { ...almacen[0] };
 rebajado.precio = rebajado.precio / 2;
 console.log(`En rebajas: ${rebajado.nombre} a ${rebajado.precio} €`);
 
 // El pedido lleva todo el almacén y una rueda más
-const pedido = almacen;
+const pedido = [...almacen];
 pedido.push({ nombre: "Rueda", precio: 5 });
 console.log(`Pedido: ${pedido.length} piezas`);
 
