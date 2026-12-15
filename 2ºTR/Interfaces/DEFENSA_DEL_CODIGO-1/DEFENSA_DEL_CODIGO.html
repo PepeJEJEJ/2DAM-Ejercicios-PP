@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defensa del código · LEGO Developer Studio</title>
+<style>
+:root{--noche:#13261a;--panel:#1f3a26;--linea:#3d6b47;--texto:#f3f1e8;--suave:#c3d9c6;--amarillo:#ffcd03;--rojo:#d8262c;--verde:#2f9e55;--azul:#2f7fd8;--papel:#f8f4e9;--madera:#8a5a2b;--tinta:#1b2238;
+ --tit:'Segoe UI Black','Arial Black',system-ui,sans-serif;--txt:'Segoe UI',system-ui,sans-serif;--cod:Consolas,'Cascadia Mono',Menlo,monospace}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--noche);color:var(--texto);font:16px/1.45 var(--txt);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}canvas{outline:0}.papel button:focus-visible{outline-color:var(--azul)}
+code{font-family:var(--cod);font-size:.94em}
+[hidden]{display:none!important}
+.boton{background:var(--amarillo);color:#1a1500;font-weight:700;border-radius:8px;padding:11px 22px;box-shadow:0 4px 0 #b58f00}
+.boton:hover{background:#ffd93b}.boton:active{transform:translateY(3px);box-shadow:0 1px 0 #b58f00}
+.boton.otro{background:#e3ddcb;color:var(--tinta);box-shadow:0 4px 0 #b5ad95}.boton.otro:hover{background:#eee9da}
+/* ---------- menú */
+#menu{position:fixed;inset:0;overflow:auto;background:linear-gradient(90deg,rgba(14,32,18,.94) 0 46%,rgba(14,32,18,.55)),var(--tablero) center/cover}
+.hoja{max-width:1180px;min-height:100%;margin:auto;padding:26px 28px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:22px 40px;align-content:center}
+h1{font:400 clamp(34px,5vw,60px)/1 var(--tit);margin:0 0 10px;text-wrap:balance}
+h1 span{color:var(--amarillo)}
+.intro{margin:0;max-width:56ch;color:#dfe3f1;font-size:17px}
+.misiones{display:grid;gap:12px;margin-top:20px}
+.rutacab{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin:18px 0 0}.rutacab h2{font:400 22px/1.1 var(--tit);margin:0;color:var(--amarillo)}.rutacab span{color:var(--suave);font-size:14.5px}
+.misiones{gap:8px;margin-top:10px}
+.paso{display:grid;grid-template-columns:28px 56px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--linea);border-radius:10px;padding:6px 14px 6px 10px}
+.paso:hover{background:#28492f;border-color:#6aa576}
+.paso img{width:56px;height:48px;object-fit:contain}
+.paso b{font-size:17.5px;display:block;line-height:1.2}.paso small{color:var(--suave);font-size:13.5px;display:block;line-height:1.3}
+.num{font:700 14px/24px var(--txt);font-style:normal;width:26px;height:26px;border-radius:50%;background:#2b4a33;border:1px solid #6aa576;text-align:center}
+.paso.hecho .num{background:var(--verde);border-color:#a8efc0;color:#fff}
+.paso.sig{border:2px solid var(--amarillo);box-shadow:0 0 0 3px rgba(255,205,3,.2)}.paso.sig .num{background:var(--amarillo);color:#3a2210;border-color:var(--amarillo)}
+.lado{display:grid;justify-items:end;gap:3px}
+.banco{background:#3a2c17;border-color:#7a5a2c}.banco:hover{background:#4a3920;border-color:#b58a4a}
+.descanso,.repasof{background:#1d3340;border-color:#3f6a80}.descanso:hover,.repasof:hover{background:#25414f;border-color:#6aa0bb}
+.sello{font:700 12px/1 var(--txt);letter-spacing:1px;text-transform:uppercase;color:var(--amarillo);border:2px solid currentColor;border-radius:6px;padding:4px 6px;transform:rotate(-6deg)}.sello.claro{color:#fff}.ep{display:inline-block;font:700 11.5px/1.5 var(--txt);font-style:normal;color:#3a2210;background:var(--amarillo);border-radius:99px;padding:0 8px;margin:0 6px 2px 0;white-space:nowrap;vertical-align:1px}
+.estrellas{color:var(--amarillo);font-size:22px;letter-spacing:2px;white-space:nowrap}.estrellas i{color:#55705b;font-style:normal}
+.repaso{align-self:start;position:sticky;top:20px;background:rgba(17,36,22,.92);border:1px solid var(--linea);border-radius:10px;padding:18px 20px}
+.repaso h2{font-size:19px;margin:0 0 2px}.repaso p{margin:0 0 12px;color:var(--suave);font-size:14.5px}
+.tema{display:grid;grid-template-columns:1fr auto;font-size:14.5px;margin:0 0 9px}
+.tema i{grid-column:1/-1;height:8px;border-radius:4px;background:#2b4a33;overflow:hidden;display:block}.tema i::before{content:'';display:block;height:100%;width:var(--p);background:#59c97f}
+.tema b{font-variant-numeric:tabular-nums;font-weight:600}
+.pie{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:14.5px}.pie button{text-decoration:underline;color:var(--suave);padding:4px 0}.pie button:hover{color:#fff}
+/* ---------- partida */
+#juego{position:fixed;inset:0;display:flex;flex-direction:column;--h:clamp(50px,13.5vh,98px)}
+#hud{display:flex;gap:10px;align-items:stretch;padding:8px 12px;background:linear-gradient(#8a5a2b,#6b4220);border-bottom:3px solid #3e250f;height:calc(var(--h) + 16px);flex:none}
+.paq{display:grid;grid-template-columns:auto auto;align-items:center;align-content:center;column-gap:6px;background:#3e250f;border-radius:8px;padding:0 12px;min-width:96px}
+.paq img{height:calc(var(--h)*.5)}.paq b{font:400 calc(var(--h)*.36)/1 var(--tit);font-variant-numeric:tabular-nums}.paq span{grid-column:1/-1;font-size:12.5px;color:var(--suave);text-align:center}
+#cartas{display:flex;gap:7px;flex:1;min-width:0}
+.carta{position:relative;flex:1 1 0;max-width:104px;min-width:0;background:#f6ecd0;border:2px solid #3e250f;color:var(--tinta);border-radius:7px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 2px 3px}
+.carta img{position:absolute;top:-2px;height:76%;max-width:100%;object-fit:contain;pointer-events:none}
+.carta b{font:700 13px/1.15 var(--cod);position:relative;background:#f6ecd0;width:100%;text-align:center;white-space:nowrap}
+.carta em{position:absolute;right:3px;top:3px;background:var(--rojo);color:#fff;font:700 13px/19px var(--txt);min-width:20px;border-radius:5px;text-align:center}
+.carta kbd{position:absolute;left:4px;top:2px;font:600 11.5px var(--txt);color:#6a6450}
+.carta.cara{background:#9c988b}.carta.cara b{background:#9c988b}.carta.cara img{filter:grayscale(.7) brightness(.8)}
+.carta.sel{outline:4px solid var(--amarillo);outline-offset:-1px;background:#fff6cf}.carta.sel b{background:#fff6cf}
+.carta u{position:absolute;inset:0 0 auto;height:var(--cd);background:rgba(16,23,42,.62)}
+#rev{flex:none;width:clamp(104px,13vw,158px);border-radius:8px;background:#4a2c12;color:#f0dcc0;font-weight:700;line-height:1.2;padding:4px 8px}
+#rev small{display:block;font-weight:400;font-size:13px}
+#rev.hay{background:var(--verde);color:#fff;box-shadow:0 0 0 3px #a8efc0;animation:late 1s infinite alternate}
+@keyframes late{to{box-shadow:0 0 0 6px rgba(168,239,192,.35)}}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none;width:118px}.ctl button{background:#4a2c12;color:#f6ecd0;border-radius:6px;font-size:13px;font-weight:600;padding:0 4px}.ctl button:hover{background:#5e3a1a}
+.ctl button:first-child{grid-column:1/-1}
+#escena{flex:1;min-height:0;display:grid;place-items:center;position:relative;background:#24461f}
+canvas{display:block;touch-action:none}
+#aviso{position:absolute;left:50%;bottom:var(--av,12px);transform:translateX(-50%);background:rgba(31,26,46,.93);border:2px solid #f6ecd0;border-radius:9px;padding:3px 14px;display:flex;gap:10px;align-items:center;width:max-content;max-width:96%;font-size:clamp(12px,calc(17px*var(--k,1)),18px);line-height:1.3;pointer-events:none}
+#aviso img{height:calc(56px*var(--k,1))}#aviso:empty{display:none}
+/* ---------- hojas (preguntas, guía, resumen) */
+#modal{position:fixed;inset:0;background:rgba(10,22,12,.74);display:grid;place-items:center;padding:12px}
+.papel{background:var(--papel);color:var(--tinta);border-radius:12px;width:min(1040px,100%);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden}
+.papel.corto{width:min(620px,100%)}.papel.medio{width:min(780px,100%)}
+.cab{background:var(--c,var(--azul));color:#fff;padding:10px 22px;font-weight:600;display:flex;justify-content:space-between;gap:16px;flex:none}
+.cuerpo{padding:18px 22px;overflow:auto;flex:1;min-height:0}
+.final{flex:none;display:flex;gap:14px;align-items:center;justify-content:flex-end;padding:12px 22px 16px;border-top:1px solid #ddd5c0;flex-wrap:wrap}
+.final p{margin:0 auto 0 0;font-size:15px}
+.cuerpo h2{font:400 26px/1.15 var(--tit);margin:0 0 8px;text-wrap:balance}.cuerpo h3{font-size:17px;margin:16px 0 6px}.cuerpo p{margin:0 0 10px}
+.papel code{background:#e6dfcc;border-radius:4px;padding:1px 5px}
+.preg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.preg.sola{grid-template-columns:minmax(0,1fr)}
+.preg .q{font-size:19px;font-weight:600;margin:0 0 12px}
+pre{margin:0;background:#141c33;color:#eef1fb;border-radius:8px;padding:13px 15px;font:15.5px/1.5 var(--cod);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+pre .s{color:#9fe0a8}pre .k{color:#8fc1ff}pre .n{color:#ffcf7a}
+.ops{display:grid;gap:9px;align-content:start}
+.op{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #cfc6ae;border-radius:9px;padding:9px 12px 9px 9px;font-size:16.5px;min-height:48px;overflow-wrap:anywhere}
+.op:not(:disabled):hover{border-color:var(--azul);background:#eef5ff}
+.op>b{background:#e6dfcc;border-radius:6px;text-align:center;line-height:30px}
+.op:disabled{cursor:default;color:#5d6174;opacity:1}
+.op.bien{border-color:var(--verde);background:#e2f6e8;color:var(--tinta)}.op.bien>b{background:var(--verde);color:#fff}
+.op.mal{border-color:var(--rojo);background:#fdeaea;color:var(--tinta)}.op.mal>b{background:var(--rojo);color:#fff}
+.espera{animation:llega .7s}@keyframes llega{0%,60%{opacity:.35}}
+.op.codigo{font:15px/1.4 var(--cod)}
+.porque{margin-top:12px;font-size:16px}.porque b{display:block;font-size:17px}
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px 20px}
+.ficha{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;font-size:14.8px;line-height:1.35}
+.ficha img{width:78px;height:74px;object-fit:contain}.ficha b{font:700 16px var(--cod);display:block}.ficha span{display:block}.ficha .ts{color:#5a5f73}
+.falladas{display:grid;gap:14px}.falladas>div{border-top:1px solid #ddd5c0;padding-top:12px}.falladas pre{font-size:14px;margin:6px 0 8px}
+.nota{font:400 44px/1 var(--tit)}
+.datos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,130px);gap:12px}.datos label{display:grid;gap:4px;font-weight:600;font-size:15px}.datos input{font:inherit;width:100%;min-width:0;padding:8px 10px;border:2px solid #cfc6ae;border-radius:8px;background:#fff}.datos input:focus{outline:3px solid var(--azul);outline-offset:0}
+.err{color:var(--rojo);font-weight:600;min-height:1.4em;margin:8px 0 0}
+/* ---------- taller */
+.boton:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 #b58f00}
+.cab .tipo{background:rgba(255,255,255,.2);border-radius:99px;padding:0 10px;margin-right:6px}
+.tipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}.tipos b{display:block}.tipos span{color:#5a5f73;font-size:15px}
+.papel .small{color:#5a5f73;font-size:14.5px}
+.lineas{background:#141c33;border-radius:8px;padding:8px 6px;display:grid;gap:2px}
+.lin{display:grid;grid-template-columns:24px 1fr;gap:8px;text-align:left;color:#eef1fb;font:15px/1.5 var(--cod);padding:2px 8px;border-radius:5px;border:2px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere}
+.lin i,.pz i{font:600 13px/1.75 var(--txt);font-style:normal;color:#7d87a8;text-align:right}
+.lin:not(:disabled):hover{background:#24305a;border-color:#4f6bd8}.lin:disabled{cursor:default}
+.lin.bien,.montaje .pz.bien{background:rgba(47,158,85,.32);border-color:#59c97f}.lin.mal,.montaje .pz.mal{background:rgba(216,38,44,.32);border-color:#ff6b6b}
+.paso2{font-weight:600;margin:0 0 10px}
+.orden{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}.orden h3{margin:0 0 6px}
+.fijo{opacity:.7;border-radius:8px 8px 0 0;font-size:14.5px;padding:8px 15px}
+.montaje{list-style:none;margin:0;padding:8px 6px;background:#141c33;border-radius:8px;display:grid;gap:4px}.fijo+.montaje{border-radius:0 0 8px 8px;border-top:1px dashed #3a4a7a}
+.pz{display:grid;grid-template-columns:24px 1fr;gap:8px;width:100%;text-align:left;font:15px/1.45 var(--cod);white-space:pre-wrap;overflow-wrap:anywhere;padding:5px 8px;border-radius:6px}
+.montaje .pz{color:#eef1fb;border:2px solid #3a4a7a;background:#1d2850}.montaje .pz:not(:disabled):hover{border-color:#ff8a80}.montaje .pz:disabled{cursor:default}
+.hueco{border:2px dashed #3a4a7a;border-radius:6px;padding:5px 8px;color:#56608a;font:600 13px/1.75 var(--txt)}
+.disponibles{display:grid;gap:6px;align-content:start}
+.disponibles .pz{background:#fff;border:2px solid #cfc6ae;color:var(--tinta)}.disponibles .pz:hover{border-color:var(--azul);background:#eef5ff}
+.puntos{display:flex;gap:5px;margin-right:auto;flex-wrap:wrap;max-width:60%}.puntos i{width:12px;height:12px;border-radius:50%;background:#ddd5c0}.puntos i.ok{background:var(--verde)}.puntos i.ko{background:var(--rojo)}.puntos i.ya{background:var(--azul);box-shadow:0 0 0 3px rgba(47,127,216,.3)}
+.centro{text-align:center}.grande{width:150px;height:140px;object-fit:contain}.reloj{font:400 56px/1 var(--tit);margin:6px 0 12px!important;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.datos{grid-template-columns:1fr}.tipos{grid-template-columns:1fr}.paso{grid-template-columns:24px 44px minmax(0,1fr) auto;gap:8px;padding:6px 10px 6px 8px}.paso img{width:44px;height:40px}.paso .estrellas{font-size:17px}}
+@media (max-width:860px){.hoja{grid-template-columns:1fr;align-content:start}.repaso{position:static}.preg,.orden{grid-template-columns:1fr;gap:14px}.carta kbd{display:none}.ctl{width:84px}.paq{min-width:74px;padding:0 6px}}
+@media (max-height:480px){.paq span,#rev small{display:none}.cuerpo{padding:10px 16px}.final{padding:7px 16px 9px}.cab{padding:6px 16px}.preg,.preg.sola{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.papel.medio{width:100%}.preg .q{font-size:16px;margin-bottom:8px}pre{font-size:13px;padding:8px 10px}.op{min-height:38px;padding:4px 8px 4px 6px;font-size:14.5px}.lin,.pz{font-size:13px}.orden{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.reloj{font-size:40px}.grande{height:90px}.carta b{font-size:11px}}
+@media (prefers-reduced-motion:reduce){#rev.hay{animation:none}}
+</style>
+</head>
+<body>
+<section id="menu"><div class="hoja">
+  <div>
+    <h1>Defensa <span>del código</span></h1>
+    <p class="intro">Los bugs quieren llegar a producción. Monta tus defensas con piezas de TypeScript y consigue paquetes respondiendo preguntas del tema. Entre misión y misión, el taller: código para leer con calma, sin reloj.</p>
+    <div class="rutacab"><h2>Ruta de repaso</h2><span id="rutan"></span></div>
+    <div class="misiones" id="misiones"></div>
+  </div>
+  <aside class="repaso"><h2>Tu repaso</h2><p id="resumen"></p><div id="temas"></div>
+    <div class="pie"><button id="binforme">Descargar informe</button><button id="bguia">Piezas y bugs</button><button id="bborrar">Borrar progreso</button></div></aside>
+</div></section>
+<section id="juego" hidden>
+  <header id="hud">
+    <div class="paq"><img id="ipaq" alt=""><b id="npaq">0</b><span>paquetes</span></div>
+    <div id="cartas"></div>
+    <button id="rev"></button>
+    <div class="ctl"><button id="bpausa">Pausa</button><button id="bvel">×1</button><button id="bson">Sonido</button></div>
+  </header>
+  <main id="escena"><canvas id="lienzo" tabindex="0" aria-label="Tablero de 4 carriles y 9 columnas"></canvas><div id="aviso" role="status"></div></main>
+</section>
+<div id="modal" hidden></div>
+<script>
+'use strict';
+const TEMAS = {"A": "El entorno: Node, npm y Vite", "B": "Variables, tipos y textos", "C": "Funciones flecha y ===", "D": "Arrays, objetos e interfaces", "E": "filter, map y desestructuración", "F": "Copias con spread", "G": "Uniones, ?. y ??", "H": "async y await"};
+const PREGUNTAS = [{"id": "A1", "t": "A", "q": "Te pasan un proyecto de Vite en un zip, sin la carpeta `node_modules`. ¿Qué ejecutas antes de `npm run dev`?", "ok": "`npm install`", "no": ["`npm run build`", "`npm create vite@latest`", "Nada: `npm run dev` la descarga solo"], "why": "`npm install` lee `package.json` y descarga las dependencias en `node_modules/`."}, {"id": "A2", "t": "A", "q": "¿Qué fichero de un proyecto web hace el papel del `pom.xml` de Maven?", "ok": "`package.json`", "no": ["`node_modules/`", "`index.html`", "`dist/`"], "why": "`package.json` es la lista de dependencias y versiones. `node_modules/` equivale a `~/.m2`: donde se guardan."}, {"id": "A3", "t": "A", "q": "Escribes esto en `App.tsx`. ¿Qué pasa con `npm run dev`?", "code": "const piezas: number = 'muchas';", "ok": "La página funciona: `dev` no comprueba los tipos", "no": ["No arranca: error TS2322", "El navegador muestra el error de tipos", "TypeScript convierte el texto en un 0"], "why": "Quien falla es `npm run build`, porque comprueba los tipos antes de empaquetar."}, {"id": "A4", "t": "A", "q": "Has terminado la aplicación y ejecutas `npm run build`. ¿Dónde queda lo que se publica?", "ok": "En `dist/`, traducido a HTML, CSS y JavaScript", "no": ["En `node_modules/`, junto a las dependencias", "En `src/`, en lugar de los ficheros TypeScript", "En `http://localhost:5173`"], "why": "`dist/` es la aplicación lista para publicar. `localhost:5173` es el servidor de desarrollo."}, {"id": "A5", "t": "A", "q": "¿Para qué usamos Node.js en el proyecto?", "ok": "Para ejecutar las herramientas: npm, Vite y TypeScript", "no": ["Para que el usuario final pueda abrir la web", "Para que el navegador entienda TypeScript", "Para dar estilo a la página"], "why": "Node ejecuta JavaScript fuera del navegador, como la JVM ejecuta Java. Al usuario final le basta un navegador."}, {"id": "A6", "t": "A", "q": "¿Qué lenguajes entiende el navegador, sin traducir nada?", "ok": "HTML, CSS y JavaScript", "no": ["HTML, CSS y TypeScript", "HTML, CSS y Java", "TypeScript y JSX"], "why": "TypeScript y JSX se traducen antes a JavaScript. De eso se encarga Vite."}, {"id": "A7", "t": "A", "q": "Abres `dist/index.html` con doble clic y sale en blanco. ¿Por qué?", "ok": "Las rutas `/assets/…` y los módulos necesitan un servidor", "no": ["El `build` ha fallado sin avisar", "Falta copiar `node_modules` dentro de `dist`", "El usuario no tiene Node instalado"], "why": "Para verla bien: `npm run preview`, o subir `dist/` a un servidor web."}, {"id": "B1", "t": "B", "q": "¿Qué palabra va en el hueco?", "code": "____ contador = 0;\ncontador = contador + 1;", "ok": "`let`", "no": ["`const`", "`final`", "`number`"], "why": "`contador` cambia de valor: `let`. Para todo lo que no se reasigna, `const`."}, {"id": "B2", "t": "B", "q": "¿Qué dice `npm run check`?", "code": "const piezas = 10;\npiezas = 11;", "ok": "Error: `piezas` es una constante", "no": ["Nada: 11 también es un `number`", "Error: falta escribir `: number`", "Nada: solo falla al ejecutar"], "why": "Es el error TS2588. Una `const` no se puede reasignar, aunque el valor nuevo sea del mismo tipo."}, {"id": "B3", "t": "B", "q": "No has escrito ningún tipo. ¿Por qué se queja `npm run check`?", "code": "let mensaje = \"hola\";\nmensaje = 5;", "ok": "TypeScript dedujo que `mensaje` es `string`", "no": ["Las variables sin tipo no se pueden reasignar", "`let` no permite cambiar el valor", "El 5 debería llevar decimales"], "why": "El tipo se deduce del primer valor. Después, asignar un `number` da TS2322."}, {"id": "B4", "t": "B", "q": "¿Qué escribe este programa?", "code": "const nombre = \"Ana\";\nconsole.log('Hola, ${nombre}');", "ok": "`Hola, ${nombre}`", "no": ["`Hola, Ana`", "`Hola, nombre`", "Nada: da error"], "why": "Con comillas simples no hay huecos: escribe el texto tal cual. Para usar `${}` hacen falta comillas invertidas."}, {"id": "B5", "t": "B", "q": "¿Qué escribe este programa?", "code": "console.log(\"5\" + 3);", "ok": "`53`", "no": ["`8`", "`NaN`", "Nada: da error"], "why": "`\"5\"` es un texto, así que `+` une textos. Por eso importa el tipo."}, {"id": "B6", "t": "B", "q": "¿En qué se diferencian `node src/app.ts` y `npm run check`?", "ok": "`node` ejecuta sin revisar los tipos; `check` los revisa sin ejecutar", "no": ["`node` revisa los tipos y `check` ejecuta el programa", "Ninguna: los dos revisan y ejecutan", "`check` corrige los errores y `node` los muestra"], "why": "En Java sería: `npm run check` ≈ `javac`, `node` ≈ `java`."}, {"id": "B7", "t": "B", "q": "¿Qué tipo tienen `7` y `7.5` en TypeScript?", "ok": "`number` los dos", "no": ["`int` y `double`", "`int` y `float`", "`integer` y `number`"], "why": "Hay un solo tipo para enteros y decimales: `number`."}, {"id": "B8", "t": "B", "cod": 1, "q": "¿Qué línea escribe «Tienes 5 mensajes»?", "ok": "console.log(`Tienes ${2 + 3} mensajes`);", "no": ["console.log('Tienes ${2 + 3} mensajes');", "console.log(`Tienes {2 + 3} mensajes`);", "console.log(\"Tienes \" + \"2 + 3\" + \" mensajes\");"], "why": "Comillas invertidas y `${}`: lo que va dentro se calcula."}, {"id": "C1", "t": "C", "cod": 1, "q": "¿Cuál devuelve el triple de `n`?", "ok": "const triple = (n: number) => n * 3;", "no": ["const triple = (number n) => n * 3;", "const triple = (n: number) => { n * 3 };", "number triple(n) => n * 3;"], "why": "El tipo va detrás del nombre. Y con llaves hace falta `return`: sin él, devuelve `undefined`."}, {"id": "C2", "t": "C", "q": "¿Qué escribe este programa?", "code": "const doble = (n: number) => { n * 2; };\nconsole.log(doble(4));", "ok": "`undefined`", "no": ["`8`", "`4`", "Nada: da error"], "why": "Con llaves hace falta `return`. Sin llaves, `n => n * 2` ya devuelve el resultado."}, {"id": "C3", "t": "C", "q": "En JavaScript, ¿qué da cada comparación, en orden?", "code": "\"5\" == 5\n\"5\" === 5", "ok": "`true` y `false`", "no": ["`false` y `true`", "`true` y `true`", "`false` y `false`"], "why": "`==` convierte los tipos antes de comparar. `===` compara valor y tipo: es el que se usa."}, {"id": "C4", "t": "C", "q": "¿Qué escribe este programa?", "code": "const piezas = [\"rueda\", \"eje\"];\nfor (const p of piezas) {\n  console.log(p);\n}", "ok": "`rueda` y `eje`", "no": ["`0` y `1`", "`piezas` y `piezas`", "El array entero, dos veces"], "why": "`for...of` recorre los elementos, como el for-each de Java."}, {"id": "C5", "t": "C", "q": "Mira bien la palabra que hay dentro del `for`. ¿Qué escribe?", "code": "const piezas = [\"rueda\", \"eje\"];\nfor (const p in piezas) {\n  console.log(p);\n}", "ok": "`0` y `1`", "no": ["`rueda` y `eje`", "`1` y `2`", "Nada: da error"], "why": "`in` recorre los índices. Para los elementos se usa `of`."}, {"id": "C6", "t": "C", "q": "¿Qué indica el último `: number`, el que va detrás del paréntesis?", "code": "const sumar = (a: number, b: number): number => a + b;", "ok": "El tipo de lo que devuelve la función", "no": ["El tipo del parámetro `b`", "Que la función solo acepta enteros", "El tipo de la constante `sumar`"], "why": "En Java iría delante: `int sumar(int a, int b)`. Aquí va detrás de los parámetros."}, {"id": "C7", "t": "C", "q": "¿Qué dice `npm run check`?", "code": "const sumar = (a: number, b: number) => a + b;\nsumar(\"2\", 3);", "ok": "Error: se espera un `number` y llega un `string`", "no": ["Nada: TypeScript convierte `\"2\"` en 2", "Nada: el resultado es `\"23\"`", "Error: falta el tipo que devuelve `sumar`"], "why": "Es el error TS2345. TypeScript no convierte: avisa antes de ejecutar."}, {"id": "D1", "t": "D", "q": "¿Qué escribe este programa?", "code": "const nombres: string[] = [\"Ana\"];\nnombres.push(\"Luis\");\nconsole.log(nombres.length);", "ok": "`2`", "no": ["`1`", "`3`", "Nada: `nombres` es `const`"], "why": "`const` impide reasignar la variable, no añadir elementos a la lista."}, {"id": "D2", "t": "D", "q": "¿Qué dice `npm run check`?", "code": "const nombres: string[] = [\"Ana\"];\nnombres.push(7);", "ok": "Error: en un `string[]` no cabe un `number`", "no": ["Nada: lo añade como `\"7\"`", "Nada: la lista pasa a ser mixta", "Error: los arrays tienen tamaño fijo"], "why": "Es el error TS2345. Un array crece solo, como un `ArrayList`, pero respeta su tipo."}, {"id": "D3", "t": "D", "q": "¿Es correcto este objeto?", "code": "interface Alumno {\n  nombre: string;\n  curso: string;\n  notas?: number[];\n}\nconst a: Alumno = { nombre: \"Ana\", curso: \"DAM\" };", "ok": "Sí: el `?` hace opcional `notas`", "no": ["No: falta `notas`", "Sí, y `notas` vale `[]`", "No: hay que escribir `new Alumno()`"], "why": "El `?` marca lo que puede faltar. Si falta, vale `undefined`, no `[]`."}, {"id": "D4", "t": "D", "q": "¿Qué dice `npm run check`?", "code": "interface Alumno {\n  nombre: string;\n  curso: string;\n  notas?: number[];\n}\nconst a: Alumno = { nombre: \"Ana\" };", "ok": "Error: falta `curso`, que es obligatoria", "no": ["Error: faltan `curso` y `notas`", "Nada: `curso` se queda en `null`", "Error: falta el constructor de `Alumno`"], "why": "Es el error TS2741. `notas` lleva `?`, así que por ella no se queja."}, {"id": "D5", "t": "D", "q": "¿Por qué se queja `npm run check` de la última línea?", "code": "interface Alumno {\n  nombre: string;\n  curso: string;\n  notas?: number[];\n}\nconst contar = (a: Alumno) => a.notas.length;", "ok": "`notas` puede ser `undefined`", "no": ["`length` no existe en los arrays", "Hay que escribir `length()`", "`notas` es privada"], "why": "Es el error TS18048. Antes de usarla hay que comprobar que existe."}, {"id": "D6", "t": "D", "q": "¿Qué hace una interfaz mientras el programa se ejecuta?", "ok": "Nada: solo sirve para revisar los tipos antes", "no": ["Crea los objetos, como una clase de Java", "Comprueba los datos que llegan de fuera", "Lanza una excepción si falta una propiedad"], "why": "Al ejecutar, los tipos desaparecen. La interfaz es el molde que usa `npm run check`."}, {"id": "E1", "t": "E", "q": "¿Qué escribe este programa?", "code": "const precios = [10, 20, 30];\nconsole.log(precios.filter(p => p > 15));", "ok": "`[ 20, 30 ]`", "no": ["`[ false, true, true ]`", "`[ 10 ]`", "`20`"], "why": "`filter` deja pasar los elementos que cumplen la condición."}, {"id": "E2", "t": "E", "q": "¿Qué escribe este programa? Es `map`, no `filter`.", "code": "const precios = [10, 20, 30];\nconsole.log(precios.map(p => p > 15));", "ok": "`[ false, true, true ]`", "no": ["`[ 20, 30 ]`", "`true`", "`[ 10, 20, 30 ]`"], "why": "`map` transforma cada elemento: salen tantos como entran. Aquí, el resultado de cada comparación."}, {"id": "E3", "t": "E", "q": "¿Qué escribe este programa?", "code": "const n = [1, 2, 3];\nconst dobles = n.map(x => x * 2);\nconsole.log(n, dobles);", "ok": "`[ 1, 2, 3 ] [ 2, 4, 6 ]`", "no": ["`[ 2, 4, 6 ] [ 2, 4, 6 ]`", "`[ 1, 2, 3 ] [ 1, 2, 3 ]`", "`[ 1, 2, 3 ] 12`"], "why": "`map` devuelve un array nuevo. El original no cambia."}, {"id": "E4", "t": "E", "q": "¿Qué escribe este programa?", "code": "const nombres = [\"Ana\", \"Luis\"];\nconsole.log(nombres.map(x => { x.length }));", "ok": "`[ undefined, undefined ]`", "no": ["`[ 3, 4 ]`", "`[]`", "Nada: da error"], "why": "Con llaves falta el `return`. Lo peor es que `npm run check` no avisa."}, {"id": "E5", "t": "E", "q": "¿Qué escribe este programa?", "code": "const notas = [4, 7, 9];\nnotas.filter(n => n >= 5);\nconsole.log(notas);", "ok": "`[ 4, 7, 9 ]`", "no": ["`[ 7, 9 ]`", "`[ 4 ]`", "`undefined`"], "why": "`filter` no modifica la lista: devuelve otra. Si no la guardas en una variable, se pierde."}, {"id": "E6", "t": "E", "cod": 1, "q": "De una lista de alumnos quieres un array con los nombres. ¿Cuál usas?", "ok": "alumnos.map(a => a.nombre)", "no": ["alumnos.filter(a => a.nombre)", "alumnos.map(a => { a.nombre })", "alumnos.nombre"], "why": "`filter` elige alumnos; `map` convierte cada alumno en su nombre."}, {"id": "E7", "t": "E", "q": "¿Qué escribe este programa?", "code": "const piezas = [\n  { nombre: \"rueda\", stock: 0 },\n  { nombre: \"eje\", stock: 4 },\n];\nconsole.log(\n  piezas.filter(p => p.stock > 0).map(p => p.nombre)\n);", "ok": "`[ 'eje' ]`", "no": ["`[ 'rueda', 'eje' ]`", "`[ { nombre: 'eje', stock: 4 } ]`", "`'eje'`"], "why": "Primero `filter` deja las que tienen stock; después `map` se queda con el nombre. Siempre sale un array."}, {"id": "E8", "t": "E", "q": "¿Qué escribe este programa?", "code": "const alumno = { nombre: \"Ana\", curso: \"DAM\" };\nconst { curso } = alumno;\nconsole.log(curso);", "ok": "`DAM`", "no": ["`{ curso: 'DAM' }`", "`Ana`", "`undefined`"], "why": "Desestructurar saca la propiedad a una variable suelta con el mismo nombre."}, {"id": "E9", "t": "E", "q": "¿Qué hay que pasarle a esta función?", "code": "const saludar = ({ nombre }: Alumno) =>\n  console.log(`Hola, ${nombre}`);", "ok": "Un objeto `Alumno`; ella saca el `nombre`", "no": ["Solo el texto del nombre", "Un array con los nombres", "Nada: `nombre` ya tiene valor"], "why": "Las llaves desestructuran el objeto que llega. React recibe así los datos de cada componente."}, {"id": "F1", "t": "F", "q": "¿Qué escribe este programa?", "code": "const caja = { piezas: 10 };\nconst otra = caja;\notra.piezas = 99;\nconsole.log(caja.piezas);", "ok": "`99`", "no": ["`10`", "`undefined`", "Nada: `caja` es `const`"], "why": "`otra` no es una copia: son dos nombres para el mismo objeto, como en Java."}, {"id": "F2", "t": "F", "q": "¿Qué escribe este programa?", "code": "const original = { nombre: \"Ana\", edad: 20 };\nconst copia = { ...original, edad: 21 };\nconsole.log(original.edad, copia.edad);", "ok": "`20 21`", "no": ["`21 21`", "`20 20`", "`21 20`"], "why": "El spread copia las propiedades en un objeto nuevo y `edad: 21` pisa la copiada. El original no cambia."}, {"id": "F3", "t": "F", "q": "Fíjate en el orden. ¿Qué escribe al ejecutarlo?", "code": "const original = { nombre: \"Ana\", edad: 20 };\nconst copia = { edad: 21, ...original };\nconsole.log(copia.edad);", "ok": "`20`", "no": ["`21`", "`41`", "`undefined`"], "why": "Gana lo último que se escribe. El cambio va detrás del spread. Aquí `npm run check` sí avisa (TS2783)."}, {"id": "F4", "t": "F", "cod": 1, "q": "Quieres añadir «verde» sin modificar `colores`. ¿Cuál usas?", "ok": "const nueva = [...colores, \"verde\"];", "no": ["const nueva = colores.push(\"verde\");", "const nueva = [colores, \"verde\"];", "const nueva = colores + \"verde\";"], "why": "`push` modifica la lista original. Sin los tres puntos, meterías un array dentro de otro."}, {"id": "F5", "t": "F", "q": "¿Qué escribe este programa?", "code": "const a = { id: 1 };\nconst b = { ...a };\nconsole.log(a === b);", "ok": "`false`", "no": ["`true`", "`{ id: 1 }`", "Nada: da error"], "why": "Con objetos, `===` pregunta si son el mismo, no si se parecen. `b` es un objeto nuevo."}, {"id": "F6", "t": "F", "cod": 1, "q": "Quieres la lista de tareas sin la de `id` 3. ¿Cuál usas?", "ok": "tareas.filter(t => t.id !== 3)", "no": ["tareas.filter(t => t.id === 3)", "tareas.map(t => t.id !== 3)", "tareas.remove(3)"], "why": "`filter` se queda con lo que cumple la condición: aquí, las que no son la 3."}, {"id": "F7", "t": "F", "q": "¿Qué es la inmutabilidad?", "ok": "No modificar un dato: crear otro con el cambio", "no": ["Declarar las variables con `const`", "Que una lista no pueda tener más elementos", "Que los tipos no cambien al ejecutar"], "why": "`const` no basta: con `const lista` todavía puedes hacer `lista.push()`. React exige crear un dato nuevo."}, {"id": "G1", "t": "G", "q": "¿Qué dice `npm run check`?", "code": "type Estado = \"pendiente\" | \"entregado\";\nconst e: Estado = \"entregada\";", "ok": "Error: solo vale uno de esos dos textos exactos", "no": ["Nada: `\"entregada\"` es un texto", "Error: `Estado` debería ser un `enum`", "Nada: lo corrige a `\"entregado\"`"], "why": "Una unión de textos hace de `enum`: cualquier otro valor da error."}, {"id": "G2", "t": "G", "q": "¿Qué escribe este programa?", "code": "const medir = (m: number | string) => {\n  if (typeof m === \"number\") console.log(\"número\");\n  else console.log(\"texto\");\n};\nmedir(\"12\");", "ok": "`texto`", "no": ["`número`", "`12`", "Nada: da error"], "why": "`typeof` mira el tipo del valor al ejecutar. `\"12\"` va entre comillas: es un `string`."}, {"id": "G3", "t": "G", "q": "¿Por qué se queja `npm run check`?", "code": "const doble = (m: number | string) => m * 2;", "ok": "`m` podría ser un texto: falta comprobarlo con `typeof`", "no": ["Falta escribir `return`", "Una función no puede recibir dos tipos", "Falta el tipo que devuelve la función"], "why": "Con una unión, antes de operar hay que preguntar `typeof m === \"number\"`."}, {"id": "G4", "t": "G", "q": "¿Qué escribe este programa?", "code": "interface Pieza {\n  nombre: string;\n  estante?: { letra: string };\n}\nconst rueda: Pieza = { nombre: \"rueda\" };\nconsole.log(rueda.estante?.letra);", "ok": "`undefined`", "no": ["`null`", "Un texto vacío", "`TypeError`"], "why": "Si `estante` falta, `?.` no sigue leyendo y devuelve `undefined`."}, {"id": "G5", "t": "G", "q": "¿Qué escribe este programa?", "code": "interface Pieza {\n  nombre: string;\n  estante?: { letra: string };\n}\nconst rueda: Pieza = { nombre: \"rueda\" };\nconsole.log(rueda.estante?.letra ?? \"sin colocar\");", "ok": "`sin colocar`", "no": ["`undefined`", "`undefined sin colocar`", "`TypeError`"], "why": "`?.` devuelve `undefined` y `??` pone en su lugar el valor por defecto."}, {"id": "G6", "t": "G", "q": "¿Qué escribe este programa?", "code": "const pieza: { stock?: number } = { stock: 0 };\nconsole.log(pieza.stock ?? 5);", "ok": "`0`", "no": ["`5`", "`undefined`", "`05`"], "why": "`??` solo actúa con `null` o `undefined`, y 0 es un dato válido. Con `||` habría salido 5."}, {"id": "G7", "t": "G", "q": "Ignoras el aviso de `check` y lo ejecutas con `node`. ¿Qué pasa?", "code": "interface Pieza {\n  nombre: string;\n  estante?: { letra: string };\n}\nconst rueda: Pieza = { nombre: \"rueda\" };\nconsole.log(rueda.estante.letra);", "ok": "`TypeError`: no se puede leer `letra` de `undefined`", "no": ["Escribe `undefined`", "Escribe `null`", "`NullPointerException`"], "why": "Es el primo del `NullPointerException` de Java. Se evita con `?.`."}, {"id": "G8", "t": "G", "cod": 1, "q": "El usuario puede no tener `domicilio`. ¿Cuál no falla nunca y da siempre un texto?", "ok": "usuario.domicilio?.ciudad ?? \"sin ciudad\"", "no": ["usuario.domicilio.ciudad ?? \"sin ciudad\"", "usuario.domicilio?.ciudad", "usuario?.domicilio.ciudad ?? \"sin ciudad\""], "why": "`?.` justo detrás de lo que puede faltar, y `??` con el valor por defecto."}, {"id": "H1", "t": "H", "q": "¿Qué escribe este programa?", "code": "const respuesta = fetch(\"http://localhost:3000/usuarios\");\nconsole.log(respuesta);", "ok": "`Promise { <pending> }`", "no": ["La lista de usuarios", "`undefined`", "`[]`"], "why": "Falta `await`: tienes la promesa de un dato, no el dato."}, {"id": "H2", "t": "H", "q": "¿Por qué se queja `npm run check`?", "code": "const cargar = () => {\n  const r = await fetch(url);\n};", "ok": "Falta `async` delante de los paréntesis", "no": ["Falta `return`", "`fetch` no se puede guardar en una `const`", "Sobra `await`: `fetch` ya espera"], "why": "`await` solo se puede usar dentro de una función marcada con `async` (TS1308)."}, {"id": "H3", "t": "H", "q": "¿En qué orden salen los textos?", "code": "const cargar = async () => {\n  await fetch(url);\n  console.log(\"Datos\");\n};\ncargar();\nconsole.log(\"Fin\");", "ok": "`Fin` y después `Datos`", "no": ["`Datos` y después `Fin`", "Solo `Fin`", "Los dos a la vez"], "why": "`await` detiene la función, no el programa: mientras llega el dato, lo demás sigue."}, {"id": "H4", "t": "H", "q": "¿Por qué hay dos `await`?", "code": "const respuesta = await fetch(url);\nconst usuarios = await respuesta.json();", "ok": "Uno espera la respuesta y otro, sus datos convertidos", "no": ["El segundo repite la petición por si falla", "Uno es para enviar y otro para recibir", "Hace falta uno por cada usuario"], "why": "`fetch` trae la respuesta y `.json()` convierte su contenido en objetos. Las dos cosas tardan."}, {"id": "H5", "t": "H", "q": "¿Qué falta en este código?", "code": "const cargar = async () => {\n  const respuesta = await fetch(url);\n  const usuarios = respuesta.json();\n  console.log(usuarios.map(u => u.nombre));\n};", "ok": "`await` delante de `respuesta.json()`", "no": ["`await` delante de `usuarios.map`", "Otro `async` delante de `fetch`", "`return` delante de `respuesta.json()`"], "why": "Sin él, `usuarios` es una promesa, y una promesa no tiene `map` (TS2339)."}, {"id": "H6", "t": "H", "q": "Mientras `await fetch(...)` espera los datos, ¿qué hace la interfaz?", "ok": "Sigue respondiendo: la espera no la bloquea", "no": ["Se congela, como Swing con un `Thread.sleep`", "Se cierra y se vuelve a abrir", "Pasa a un hilo que hay que crear a mano"], "why": "Por eso se piden así los datos a un servidor: la página no puede quedarse parada."}];
+const BANCOS = [{"n": "Entorno, variables y textos", "ep": "Episodios 1 y 2", "temas": "AB"}, {"n": "Funciones, arrays e interfaces", "ep": "Episodio 2", "temas": "CD"}, {"n": "Listas, copias, datos que faltan y async", "ep": "Episodio 3", "temas": "EFGH"}];
+const TARJETAS = [{"id": "T101", "b": 0, "t": "A", "tipo": "orden", "lang": "sh", "q": "Vas a empezar un proyecto con React y TypeScript. Ordena los comandos para crearlo y verlo en el navegador.", "piezas": ["npm create vite@latest taller-web -- --template react-ts", "cd taller-web", "npm install", "npm run dev"], "why": "Primero se crea la carpeta del proyecto y entras en ella. `npm install` descarga lo que pide `package.json` y `npm run dev` arranca el servidor en `http://localhost:5173`."}, {"id": "T102", "b": 0, "t": "B", "tipo": "sale", "q": "¿Qué escribe este programa?", "code": "const nombre = \"Luis\";\nconst edad = 19;\nconsole.log(`${nombre} tiene ${edad + 1} años`);", "ok": "`Luis tiene 20 años`", "no": ["`Luis tiene 191 años`", "`${nombre} tiene ${edad + 1} años`", "`Luis tiene edad + 1 años`"], "why": "Con comillas invertidas, lo que va dentro de `${}` se calcula. `edad` es un número, así que `edad + 1` es 20."}, {"id": "T103", "b": 0, "t": "B", "tipo": "bug", "q": "`npm run check` marca un error en la línea 3. ¿Qué línea hay que cambiar para arreglarlo?", "code": "const vidas = 3;\nconsole.log(vidas);\nvidas = vidas - 1;\nconsole.log(vidas);", "mala": 0, "ok": "let vidas = 3;", "no": ["const vidas: number = 3;", "const vidas = \"3\";", "int vidas = 3;"], "why": "El error sale en la línea 3, pero la causa está en la 1: `vidas` cambia de valor, así que se declara con `let`. Una `const` no se puede reasignar."}, {"id": "T104", "b": 0, "t": "A", "tipo": "explica", "lang": "json", "q": "Son los scripts del `package.json` del episodio 1. Te preguntan qué hace `npm run build`. ¿Qué contestas?", "code": "\"scripts\": {\n  \"dev\": \"vite\",\n  \"build\": \"tsc -b && vite build\",\n  \"preview\": \"vite preview\"\n}", "ok": "Revisa los tipos con `tsc` y, si no hay errores, Vite genera `dist/`", "no": ["Arranca el servidor de desarrollo para ver los cambios al momento", "Descarga las dependencias que aparecen en `package.json`", "Publica la web en internet"], "why": "`&&` encadena los dos comandos: si `tsc -b` encuentra errores de tipos, `vite build` no llega a ejecutarse. Lo que se publica queda en `dist/`."}, {"id": "T105", "b": 0, "t": "B", "tipo": "sale", "q": "¿Qué escribe este programa?", "code": "let texto = \"Nivel \";\ntexto = texto + 2;\nconsole.log(texto + 1);", "ok": "`Nivel 21`", "no": ["`Nivel 3`", "`Nivel 2 1`", "Nada: da error"], "why": "`texto` es un `string`, así que cada `+` pega el número detrás: primero «Nivel 2» y después «Nivel 21»."}, {"id": "T106", "b": 0, "t": "B", "tipo": "orden", "q": "Ordena las líneas para que escriba `Tienes 10 puntos`.", "piezas": ["let puntos = 0;", "puntos = puntos + 5;", "puntos = puntos * 2;", "console.log(`Tienes ${puntos} puntos`);"], "why": "El orden importa: (0 + 5) × 2 = 10, pero 0 × 2 + 5 = 5. Y `puntos` es `let` porque cambia de valor."}, {"id": "T107", "b": 0, "t": "B", "tipo": "bug", "q": "`npm run check` se queja. ¿Qué línea hay que cambiar?", "code": "let mensajes = 0;\nmensajes = mensajes + 2;\nconst aviso: number = `Tienes ${mensajes} mensajes`;\nconsole.log(aviso);", "mala": 2, "ok": "const aviso: string = `Tienes ${mensajes} mensajes`;", "no": ["const aviso: number = \"Tienes \" + mensajes + \" mensajes\";", "const aviso: text = `Tienes ${mensajes} mensajes`;", "let aviso: number = `Tienes ${mensajes} mensajes`;"], "why": "Un texto entre comillas invertidas es un `string`, aunque lleve números dentro. También vale no escribir el tipo y dejar que TypeScript lo deduzca."}, {"id": "T108", "b": 0, "t": "B", "tipo": "explica", "q": "En la defensa te preguntan por qué `total` es `let` e `iva` es `const`. ¿Qué contestas?", "code": "let total = 0;\nconst iva = 0.21;\ntotal = 100 + 100 * iva;", "ok": "`total` se vuelve a asignar en la línea 3; `iva` no cambia nunca", "no": ["`const` es para decimales y `let` para enteros", "`let` sirve para números y `const` para textos", "Da igual: con `const` en las dos líneas el programa también funcionaría"], "why": "`let` para lo que se reasigna; `const` para todo lo demás. Si `total` fuera `const`, `npm run check` daría el error TS2588."}, {"id": "T201", "b": 1, "t": "C", "tipo": "sale", "q": "¿Qué escribe este programa?", "code": "const doble = (n: number) => n * 2;\nconst sumaDobles = (a: number, b: number) => {\n  return doble(a) + doble(b);\n};\nconsole.log(sumaDobles(3, 4));", "ok": "`14`", "no": ["`7`", "`10`", "`undefined`"], "why": "Una función puede llamar a otra: `doble(3)` es 6 y `doble(4)` es 8. Esta vez sí hay `return` dentro de las llaves."}, {"id": "T202", "b": 1, "t": "C", "tipo": "bug", "q": "Debería escribir `25`, pero escribe `undefined`. ¿Qué línea hay que cambiar?", "code": "const area = (lado: number) => {\n  lado * lado;\n};\nconsole.log(area(5));", "mala": 1, "ok": "return lado * lado;", "no": ["lado = lado * lado;", "console.log(lado * lado);", "lado * lado * return;"], "why": "Con llaves, la función solo devuelve lo que va detrás de `return`. Sin llaves también funcionaría: `(lado: number) => lado * lado`."}, {"id": "T203", "b": 1, "t": "C", "tipo": "orden", "q": "Ordena las líneas para que escriba `Hola, Ana`.", "piezas": ["const saludo = (nombre: string) => {", "  const texto = `Hola, ${nombre}`;", "  return texto;", "};", "console.log(saludo(\"Ana\"));"], "why": "Primero se declara la función, con su cuerpo entre llaves, y después se llama. Dentro, `texto` tiene que existir antes del `return`."}, {"id": "T204", "b": 1, "t": "C", "tipo": "explica", "q": "En la defensa te piden que expliques esta línea. ¿Qué dices?", "code": "const esMayor = (edad: number): boolean => edad >= 18;", "ok": "Es una función flecha que recibe un número y devuelve `true` o `false`", "no": ["Es una variable de tipo `boolean` que guarda si `edad` es mayor o igual que 18", "Es una función que recibe un `boolean` y devuelve la edad", "Compara `edad` con 18 una sola vez, al declarar la constante"], "why": "`(edad: number)` es el parámetro y el `: boolean` de detrás, el tipo que devuelve. Cada vez que la llamas calcula de nuevo: `esMayor(20)` da `true`."}, {"id": "T205", "b": 1, "t": "D", "tipo": "sale", "q": "¿Qué escribe este programa?", "code": "interface Pieza {\n  nombre: string;\n  stock: number;\n}\nconst caja: Pieza[] = [\n  { nombre: \"rueda\", stock: 4 },\n  { nombre: \"eje\", stock: 2 },\n];\ncaja.push({ nombre: \"motor\", stock: 1 });\nconsole.log(caja.length, caja[2].nombre);", "ok": "`3 motor`", "no": ["`2 eje`", "`3 eje`", "Nada: `caja` es `const` y no admite `push`"], "why": "`push` añade al final, así que hay 3 piezas. Los índices empiezan en 0: `caja[2]` es la tercera. Y `const` no impide añadir elementos."}, {"id": "T206", "b": 1, "t": "D", "tipo": "bug", "q": "`npm run check` se queja. La interfaz está bien. ¿Qué línea hay que cambiar?", "code": "interface Alumno {\n  nombre: string;\n  curso: string;\n  nota?: number;\n}\nconst ana: Alumno = { nombre: \"Ana\", nota: 8 };\nconsole.log(ana.nombre);", "mala": 5, "ok": "const ana: Alumno = { nombre: \"Ana\", curso: \"DAM\", nota: 8 };", "no": ["const ana: Alumno = { nombre: \"Ana\" };", "const ana: Alumno = new Alumno(\"Ana\", \"DAM\", 8);", "const ana: Alumno = { nombre: \"Ana\", nota: 8, curso?: \"DAM\" };"], "why": "Falta `curso`, que es obligatoria porque no lleva `?`. `nota` sí puede faltar. Una interfaz no se usa con `new`: solo describe la forma del objeto."}, {"id": "T207", "b": 1, "t": "D", "tipo": "orden", "q": "Ordena las líneas para que escriba la tarea ya hecha: `{ titulo: 'Estudiar', hecha: true }`.", "fijo": "interface Tarea {\n  titulo: string;\n  hecha: boolean;\n}", "piezas": ["const tareas: Tarea[] = [];", "tareas.push({ titulo: \"Estudiar\", hecha: false });", "tareas[0].hecha = true;", "console.log(tareas[0]);"], "why": "La lista empieza vacía. Hasta que no haces `push`, `tareas[0]` no existe, así que no se puede cambiar ni escribir."}, {"id": "T208", "b": 1, "t": "D", "tipo": "explica", "q": "Te preguntan qué significa el `?` de `email`. ¿Qué contestas?", "code": "interface Usuario {\n  nombre: string;\n  email?: string;\n}", "ok": "Que un `Usuario` puede no tener `email`", "no": ["Que `email` puede ser de cualquier tipo", "Que, si falta, `email` se rellena con un texto vacío", "Que TypeScript comprueba si el correo es válido"], "why": "El `?` marca una propiedad opcional: `{ nombre: \"Ana\" }` ya es un `Usuario`. Por eso, antes de usar `email`, hay que contar con que sea `undefined`."}, {"id": "T301", "b": 2, "t": "E", "tipo": "sale", "q": "¿Qué escribe este programa?", "code": "const notas = [3, 8, 5, 10];\nconst suben = notas.filter(n => n >= 5).map(n => n + 1);\nconsole.log(suben);", "ok": "`[ 9, 6, 11 ]`", "no": ["`[ 4, 9, 6, 11 ]`", "`[ 8, 5, 10 ]`", "`[ true, true, true ]`"], "why": "Primero `filter` se queda con 8, 5 y 10; después `map` suma 1 a cada uno. El orden de la lista no cambia."}, {"id": "T302", "b": 2, "t": "E", "tipo": "bug", "q": "Debería escribir las tareas que faltan por hacer, pero escribe `[ 'Leer' ]`. ¿Qué línea hay que cambiar?", "code": "const tareas = [\n  { titulo: \"Leer\", hecha: true },\n  { titulo: \"Practicar\", hecha: false },\n];\nconst pendientes = tareas.filter(t => t.hecha);\nconsole.log(pendientes.map(t => t.titulo));", "mala": 4, "ok": "const pendientes = tareas.filter(t => !t.hecha);", "no": ["const pendientes = tareas.map(t => !t.hecha);", "const pendientes = tareas.filter(t => t.hecha === \"false\");", "const pendientes = tareas.filter(t => t.titulo);"], "why": "`filter` se queda con los elementos para los que la condición da `true`. Las pendientes son las que no están hechas: `!t.hecha`."}, {"id": "T303", "b": 2, "t": "E", "tipo": "orden", "q": "Ordena las líneas para que escriba `Ana [ 7, 10 ]`.", "piezas": ["const alumno = { nombre: \"Ana\", notas: [6, 9] };", "const { nombre, notas } = alumno;", "const subidas = notas.map(n => n + 1);", "console.log(nombre, subidas);"], "why": "La desestructuración saca `nombre` y `notas` del objeto. Después `map` crea una lista nueva con cada nota más 1."}, {"id": "T304", "b": 2, "t": "E", "tipo": "explica", "q": "Te piden que expliques la última línea. ¿Qué dices?", "code": "const alumnos = [\n  { nombre: \"Ana\", curso: \"DAM\" },\n  { nombre: \"Luis\", curso: \"DAW\" },\n];\nconst nombres = alumnos.map(a => a.nombre);", "ok": "Crea un array nuevo con el nombre de cada alumno; `alumnos` no cambia", "no": ["Se queda solo con los alumnos que tienen nombre", "Cambia cada alumno de la lista `alumnos` por su nombre, sin crear otra lista", "Devuelve el nombre del primer alumno"], "why": "`map` aplica la función a cada elemento y guarda los resultados en una lista nueva: `[\"Ana\", \"Luis\"]`. La lista original queda igual."}, {"id": "T305", "b": 2, "t": "F", "tipo": "sale", "q": "¿Qué escribe este programa?", "code": "const base = { color: \"rojo\", ruedas: 4 };\nconst coche = { ...base, color: \"azul\" };\ncoche.ruedas = 6;\nconsole.log(base.color, base.ruedas, coche.color);", "ok": "`rojo 4 azul`", "no": ["`azul 6 azul`", "`rojo 6 azul`", "`azul 4 azul`"], "why": "`coche` es un objeto nuevo: el spread copia las propiedades de `base` y después `color` se sobrescribe. Cambiar `coche` no toca `base`."}, {"id": "T306", "b": 2, "t": "F", "tipo": "bug", "q": "Debería escribir `2 3`: la lista original sin cambios y la nueva con «verde». Escribe `3 3`. ¿Qué línea hay que cambiar?", "code": "const colores = [\"rojo\", \"azul\"];\nconst nuevos = colores;\nnuevos.push(\"verde\");\nconsole.log(colores.length, nuevos.length);", "mala": 1, "ok": "const nuevos = [...colores];", "no": ["let nuevos = colores;", "const nuevos = [colores];", "const nuevos = colores.push();"], "why": "`const nuevos = colores` no copia nada: son dos nombres para la misma lista. Con `[...colores]` sale una lista nueva y el `push` ya no toca la original."}, {"id": "T307", "b": 2, "t": "G", "tipo": "sale", "q": "¿Qué escribe este programa?", "code": "interface Producto {\n  nombre: string;\n  stock?: number;\n  oferta?: { precio: number };\n}\nconst p: Producto = { nombre: \"rueda\", stock: 0 };\nconsole.log(p.stock ?? 10, p.oferta?.precio ?? \"sin oferta\");", "ok": "`0 sin oferta`", "no": ["`10 sin oferta`", "`0 undefined`", "`10 undefined`"], "why": "`??` solo cambia `null` o `undefined`: el 0 se queda. `oferta` no existe, así que `?.` devuelve `undefined` y `??` pone «sin oferta»."}, {"id": "T308", "b": 2, "t": "G", "tipo": "bug", "q": "`npm run check` se queja. ¿Qué línea hay que cambiar?", "code": "type Estado = \"pendiente\" | \"enviado\" | \"entregado\";\nlet pedido: Estado = \"pendiente\";\npedido = \"enviado\";\npedido = \"entregada\";\nconsole.log(pedido);", "mala": 3, "ok": "pedido = \"entregado\";", "no": ["pedido = entregado;", "pedido = Estado.entregado;", "pedido = \"Entregado\";"], "why": "Una unión de textos solo admite esos textos exactos: ni «entregada» ni «Entregado» están en la lista. `Estado` es un tipo, no un objeto: no tiene propiedades."}, {"id": "T309", "b": 2, "t": "H", "tipo": "orden", "q": "Ordena las líneas: la función pide los usuarios al servidor y devuelve sus nombres. Al final se escriben.", "piezas": ["const nombres = async (url: string) => {", "  const respuesta = await fetch(url);", "  const usuarios: { nombre: string }[] = await respuesta.json();", "  return usuarios.map(u => u.nombre);", "};", "console.log(await nombres(\"http://localhost:3000/usuarios\"));"], "why": "Primero llega la respuesta y después, con otro `await`, sus datos: solo entonces se pueden recorrer con `map`. Como `nombres` es `async`, quien la llama también la espera con `await`."}, {"id": "T310", "b": 2, "t": "H", "tipo": "explica", "q": "Esto escribe `Promise { <pending> }` y no la lista. Te preguntan por qué. ¿Qué contestas?", "code": "const cargar = async () => {\n  const respuesta = await fetch(\"http://localhost:3000/usuarios\");\n  return await respuesta.json();\n};\nconsole.log(cargar());", "ok": "Una función `async` devuelve una promesa, y nadie la espera con `await`", "no": ["Falta `await` delante de `fetch`, en la segunda línea de la función", "`respuesta.json()` no devuelve los datos, sino otra respuesta", "El servidor de `localhost:3000` todavía no estaba arrancado cuando se hizo la petición"], "why": "Dentro de `cargar` los `await` están bien, pero fuera nadie espera: `console.log` recibe la promesa sin terminar. Arreglo: `console.log(await cargar())`, o escribir dentro de la función."}];
+const $ = s => document.querySelector(s);
+let rng = Math.random;
+const azar = (a, b) => a + rng() * (b - a), elige = l => l[Math.floor(rng() * l.length)];
+const baraja = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+
+/* ---------------------------------------------------------------- contenido del juego */
+const PIEZAS = {
+  npm: { n: 'npm', coste: 2, vida: 300, cd: 5, juego: 'Da 1 paquete cada 13 segundos.', ts: '`npm install` descarga las dependencias de `package.json`.' },
+  igual: { n: '===', coste: 4, vida: 300, cd: 3.5, juego: 'Dispara al primer bug de su carril.', ts: 'Compara valor y tipo, sin convertir nada.' },
+  const: { n: 'const', coste: 2, vida: 1700, cd: 14, juego: 'Muro muy resistente.', ts: 'Una `const` no se puede reasignar.' },
+  check: { n: 'check', coste: 3, vida: 300, cd: 8, juego: 'Descubre a los `undefined` de su carril y de los de al lado.', ts: '`npm run check` revisa los tipos antes de ejecutar.' },
+  map: { n: 'map', coste: 6, vida: 300, cd: 7, juego: 'Golpea a la vez a todos los bugs de su carril.', ts: '`map` aplica la misma función a cada elemento.' },
+  filter: { n: 'filter', coste: 5, vida: 9999, cd: 20, juego: 'De un solo uso: deja fuera a los bugs de alrededor.', ts: '`filter` se queda con lo que cumple la condición.' },
+  spread: { n: '{...x}', coste: 3, vida: 9999, cd: 9, juego: 'Úsalo sobre una pieza: la copia en una casilla vecina.', ts: 'El spread copia en un objeto nuevo; el original no cambia.' },
+  await: { n: 'await', coste: 4, vida: 300, cd: 8, juego: 'Frena a los bugs de su carril y vacía los relojes.', ts: '`await` espera el dato sin bloquear lo demás.' },
+};
+const BUGS = {
+  errata: { n: 'errata', vida: 150, vel: 25, dps: 45, juego: 'El más sencillo de todos.', ts: 'Un nombre mal escrito.' },
+  doble: { n: '==', vida: 170, vel: 23, dps: 45, juego: 'Al caer se parte en dos.', ts: '`==` convierte los tipos antes de comparar.' },
+  mitad: { n: '=', vida: 70, vel: 36, dps: 30 },
+  texto: { n: '"5"', vida: 250, vel: 20, dps: 45, juego: 'Cuando se rompe la caja, sale corriendo.', ts: 'Un número que llegó como texto.' },
+  numero: { n: '5', vida: 110, vel: 38, dps: 40 },
+  undefined: { n: 'undefined', vida: 150, vel: 25, dps: 45, juego: 'Los disparos lo atraviesan si `check` no lo descubre.', ts: 'Un dato que falta.' },
+  mutante: { n: 'push()', vida: 620, vel: 16, dps: 90, juego: 'Aguanta mucho y se cura con cada pieza que rompe.', ts: '`push()` modifica la lista original.' },
+  pendiente: { n: '<pending>', vida: 190, escudo: 260, vel: 22, dps: 45, juego: 'Su reloj absorbe los golpes. `await` lo vacía.', ts: 'Una promesa a la que le falta `await`.' },
+  jefe: { n: 'TypeError', vida: 2700, vel: 6, dps: 160, juego: 'Solo cae con tus piezas. Si aciertas su pregunta, se queda aturdido unos segundos.', ts: 'El fallo que salta con el programa en marcha.' },
+};
+const EPI = { A: 1, B: 2, C: 2, D: 2, E: 3, F: 3, G: 3, H: 3 };   // episodio de cada tema de preguntas.mjs
+const MISIONES = [
+  { n: 'De Java a la web', ep: 'Episodios 1 y 2', temas: 'AB', de: 'Entorno, npm, variables y tipos', img: 'errata', min: 6, fuerza: 1.2, piezas: ['npm', 'igual', 'const'], nuevas: ['npm', 'igual', 'const'], bugs: ['errata', 'texto'],
+    olas: [[16, 'errata errata errata errata'], [56, 'errata texto errata errata texto errata'], [100, 'texto errata errata texto errata'], [155, 'errata texto errata errata texto errata texto errata errata texto errata errata']] },
+  { n: 'Funciones e interfaces', ep: 'Episodio 2', temas: 'CD', de: 'Funciones flecha, ===, arrays, objetos e interfaces', img: 'doble', min: 6, fuerza: 1.2, piezas: ['npm', 'igual', 'const', 'check'], nuevas: ['check'], bugs: ['doble', 'undefined'],
+    olas: [[16, 'errata errata errata errata'], [56, 'errata doble errata texto errata doble'], [100, 'texto errata doble errata undefined'], [155, 'doble errata texto undefined errata doble undefined texto errata doble undefined errata']] },
+  { n: 'Listas y copias', ep: 'Episodio 3', temas: 'EFG', de: 'filter, map, desestructuración, spread, ?. y ??', img: 'mutante', min: 6, fuerza: 1.35, piezas: ['npm', 'igual', 'const', 'check', 'map', 'filter', 'spread'], nuevas: ['map', 'filter', 'spread'], bugs: ['mutante'],
+    olas: [[16, 'errata undefined errata undefined'], [56, 'mutante undefined errata doble texto undefined'], [100, 'texto undefined doble errata mutante'], [155, 'mutante undefined texto errata undefined mutante doble undefined errata mutante texto undefined errata']] },
+  { n: 'Paso a producción', ep: 'Episodio 3 y repaso', temas: 'ABCDEFGH', mas: 'H', de: 'async y await, y repaso de los tres episodios. Con jefe', img: 'jefe', min: 8, fuerza: 1.35, piezas: ['npm', 'igual', 'const', 'check', 'map', 'filter', 'spread', 'await'], nuevas: ['await'], bugs: ['pendiente', 'jefe'],
+    olas: [[16, 'errata doble errata errata'], [56, 'pendiente errata undefined texto doble'], [100, 'mutante doble undefined pendiente texto'], [155, 'errata doble jefe undefined errata']] },
+];
+const REVISIONES = 8, CADA = 20, PREMIO = 4, ATURDE = 5;
+
+/* ---------------------------------------------------------------- progreso guardado */
+const CLAVE = 'defensa-del-codigo-1';
+let S = { q: {}, e: {}, son: 0, guia: {}, partidas: [], alumno: null, tb: {}, talleres: [], ruta: {} };
+try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (d && d.q && d.e) S = { ...S, ...d, guia: d.guia || {}, partidas: Array.isArray(d.partidas) ? d.partidas : [], tb: d.tb || {}, talleres: Array.isArray(d.talleres) ? d.talleres : [], ruta: d.ruta || {} }; } catch { /* sin almacenamiento: se juega igual */ }
+const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch { /* idem */ } };
+const alDia = p => S.q[p.id]?.ult === 1;
+function anota(p, bien) { const r = S.q[p.id] ??= { ult: 0, racha: 0 }; r.ult = bien ? 1 : 0; r.racha = bien ? r.racha + 1 : 0; guarda(); }
+function eligePregunta(g) {
+  // a partir de la 5.ª vuelve a salir una fallada hace al menos 2 preguntas
+  const otra = g.hechas.length >= 4 && g.hechas.slice(0, -2).find(h => !h.bien && !h.repe);
+  if (otra) { otra.repe = 1; return otra.p; }
+  const usadas = new Set(g.hechas.map(h => h.p.id)), porTema = {};
+  for (const h of g.hechas) porTema[h.p.t] = (porTema[h.p.t] || 0) + 1;
+  let pool = PREGUNTAS.filter(p => g.m.temas.includes(p.t) && !usadas.has(p.id));
+  if (!pool.length) pool = PREGUNTAS.filter(p => g.m.temas.includes(p.t));
+  const peso = p => { const r = S.q[p.id]; return (!r ? 3 : !r.ult ? 6 : r.racha > 1 ? .5 : 1.5) * (g.m.mas === p.t ? 4 : 1) / (1 + (porTema[p.t] || 0)) ** 2; };
+  let x = rng() * pool.reduce((s, p) => s + peso(p), 0);
+  return pool.find(p => (x -= peso(p)) <= 0) || pool[0];
+}
+
+/* ---------------------------------------------------------------- textos */
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const color = s => s.replace(/("[^"\n]*"|'[^'\n]*'|`[^`]*`)|\b(const|let|type|interface|async|await|return|for|of|in|if|else|typeof|new)\b|\b(number|string|boolean|\d+)\b|([&<>])/g,
+  (m, a, k, n, e) => a ? `<span class="s">${esc(a)}</span>` : k ? `<span class="k">${k}</span>` : n ? `<span class="n">${n}</span>` : esc(e));
+const ficha = (o, img) => `<div class="ficha"><img src="${IMG[img]}" alt=""><div><b>${esc(o.n)}</b><span>${fmt(o.juego)}</span><span class="ts">${fmt(o.ts)}</span></div></div>`;
+const fichasP = l => `<div class="fichas">${l.map(k => ficha(PIEZAS[k], k)).join('')}</div>`;
+const fichasB = l => `<div class="fichas">${l.map(k => ficha(BUGS[k], k)).join('')}</div>`;
+
+/* ---------------------------------------------------------------- sonido */
+let ac;
+function son(f, d = .08, tipo = 'square', v = .035, f2) {
+  if (!S.son) return;
+  try { ac ??= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.linearRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(ac.destination); o.start(); o.stop(t + d); } catch { /* sin audio */ }
+}
+
+/* ---------------------------------------------------------------- partida: simulación */
+const W = 1280, H = 600, BX = 118, BY = 80, CW = 118, CH = 120.8, FILAS = 4, COLS = 9, FIN = BX + COLS * CW;
+const cx = c => BX + CW * (c + .5), suelo = f => BY + CH * (f + 1) - 20;
+let G = null;
+function nuevaPartida(i) {
+  const m = MISIONES[i];
+  return { i, m, t: 0, estado: 'juego', paq: 8, u: [], e: [], p: [], o: [], fx: [], carros: [1, 1, 1, 1], enMarcha: [], cd: {}, sel: null, ola: -1, cola: [], fila: -1,
+    rev: { n: 0, hay: 0, prox: 1 }, hechas: [], cielo: 4, fuerza: m.fuerza, ayudas: 0, jefe: null, cur: { c: 1, f: 1, ver: 0 }, vistos: new Set(), puestas: {}, real: 0, vel: 1, aviso: 0 };
+}
+const en = (c, f) => G.u.find(u => u.c === c && u.f === f);
+const chispas = (x, y, col, n = 8) => { if (G.fx.length < 90) for (let k = 0; k < n; k++) G.fx.push({ x, y, vx: azar(-130, 130), vy: azar(-210, -40), v: .7, m: .7, col: Array.isArray(col) ? elige(col) : col }); };
+const letrero = (x, y, txt, col = '#ffcd03') => G.fx.push({ x, y, txt, col, v: 1.3, m: 1.3 });
+function pon(k, c, f) {
+  const P = PIEZAS[k], no = t => { avisa(t, null, 2.5); son(140, .12); return false; };
+  if (G.cd[k] > 0) return no('Esa pieza todavía se está recargando.');
+  if (G.paq < P.coste) return no(`${P.coste - G.paq === 1 ? 'Falta 1 paquete' : `Faltan ${P.coste - G.paq} paquetes`}. Responde una revisión o recoge los que caen.`);
+  const hay = en(c, f);
+  if (k === 'spread') {
+    if (!hay) return no('El spread copia una pieza que ya esté puesta. Elige una.');
+    const h = [[1, 0], [0, 1], [0, -1], [-1, 0]].map(([a, b]) => [c + a, f + b]).find(([a, b]) => a >= 0 && a < COLS && b >= 0 && b < FILAS && !en(a, b));
+    if (!h) return no('No queda ninguna casilla libre al lado para la copia.');
+    G.u.push({ k: hay.k, c: h[0], f: h[1], vida: PIEZAS[hay.k].vida, reloj: 1, golpe: 0, nace: .3 }); letrero(cx(h[0]), suelo(h[1]) - 90, 'copia'); chispas(cx(h[0]), suelo(h[1]) - 40, ['#ffcd03', '#4fa8ff']);
+  } else {
+    if (hay) return no('Esa casilla ya está ocupada.');
+    G.u.push({ k, c, f, vida: P.vida, reloj: k === 'npm' ? 5 : k === 'filter' ? .55 : .4, golpe: 0, nace: .3 });
+  }
+  G.paq -= P.coste; G.cd[k] = P.cd; G.puestas[k] = 1; son(330, .07, 'square', .03, 500);
+  if (G.aviso < 0) avisa('');
+  return true;
+}
+function coge(o) { o.v = 0; G.paq += o.n; letrero(o.x, o.y - 20, '+' + o.n); son(700, .06, 'sine', .05, 1000); }
+function suelta(k, f, x, vida) {
+  const B = BUGS[k], e = { id: G.nid = (G.nid || 0) + 1, k, f, x: x ?? FIN + 46, vida: (vida ?? B.vida) * G.fuerza, esc: (B.escudo || 0) * G.fuerza, lento: 0, vis: 0, golpe: 0, come: 0, paso: rng() * 2 };
+  e.max = e.vida; e.emax = e.esc; G.e.push(e);
+  if (k === 'jefe') { e.f = 1; e.x = FIN + 120; e.preg = 7; e.cria = 5; e.tiro = 9; G.jefe = e; son(90, .8, 'sawtooth', .05, 50); }
+  if (B.juego && !G.vistos.has(k)) { G.vistos.add(k); if (!S.guia[k] || k === 'jefe') { S.guia[k] = 1; avisa(`<b>${esc(B.n)}</b> ${fmt(B.juego)}`, k, 7); } }
+  return e;
+}
+function dana(e, d) {
+  if (e.vida <= 0) return;
+  if (e.esc > 0) { const a = Math.min(e.esc, d); e.esc -= a; d -= a; if (e.esc <= 0) chispas(e.x, suelo(e.f) - 100, ['#f5d58a', '#cfe4f7'], 12); }
+  e.vida -= d; e.golpe = .12;
+  if (e.vida > 0) return;
+  e.vida = 0; son(260, .12, 'triangle', .06, 90);
+  const col = { errata: '#e2373b', doble: '#ffcd03', mitad: '#ffcd03', texto: '#e8e0cc', numero: '#4fa8ff', undefined: '#dfe9f7', mutante: '#3fbf5a', pendiente: '#9a66e0', jefe: '#e2373b' }[e.k];
+  chispas(e.x, suelo(e.f) - 45, [col, '#ffffff'], e.k === 'jefe' ? 50 : 10);
+  G.fx.push({ muerto: { ...e, golpe: 0, come: 0, para: 0, esc: 0, vis: 1, oculto: 0, cura: 0 }, x: e.x, f: e.k === 'jefe' ? 2 : e.f, v: e.k === 'jefe' ? 1.4 : .6, m: e.k === 'jefe' ? 1.4 : .6 });
+  if (e.seco) return;
+  if (e.k === 'doble') { suelta('mitad', e.f, e.x - 12); suelta('mitad', Math.min(FILAS - 1, Math.max(0, e.f + elige([-1, 1]))), e.x + 34); }
+  if (e.k === 'texto') suelta('numero', e.f, e.x);
+  if (e.k === 'jefe') { G.jefe = null; for (const o of G.e) if (o !== e) o.vida = Math.min(o.vida, 40); letrero(e.x, 240, '¡TypeError resuelto!'); }
+}
+const toca = (e, f) => e.k === 'jefe' ? f === 1 || f === 2 : e.f === f;
+function paso(dt) {
+  const g = G; if (g.estado !== 'juego') return;
+  g.t += dt; g.real += dt;
+  for (const k in g.cd) if (g.cd[k] > 0) g.cd[k] -= dt;
+  if (g.aviso > 0 && (g.aviso -= dt) <= 0) avisa('');
+  // paquetes que caen
+  if ((g.cielo -= dt) <= 0) { g.cielo = 9; g.o.push({ x: azar(BX + 60, FIN - 260), y: 30, dest: azar(170, 520), n: 1, v: 9 }); }
+  for (const o of g.o) { if (o.y < o.dest) o.y = Math.min(o.dest, o.y + 95 * dt); if ((o.v -= dt) <= 0 && !o.ya) { o.ya = 1; coge(o); } }
+  g.o = g.o.filter(o => o.v > 0);
+  // revisiones de código
+  if (g.rev.n < REVISIONES && g.t >= g.rev.prox) { g.rev.n++; g.rev.hay++; g.rev.prox += CADA; son(520, .1, 'sine', .05, 780); }
+  if (g.rev.hay >= 2) return abreRevision(1);
+  // oleadas
+  const sig = g.m.olas[g.ola + 1];
+  if (sig && g.t >= sig[0]) {
+    const ultima = g.ola + 2 === g.m.olas.length;
+    if (ultima && (g.rev.hay || g.rev.n < REVISIONES)) { if (!g.rev.hay) { g.rev.n++; g.rev.hay++; } return abreRevision(1); }
+    g.ola++; let t = g.t + 1;
+    for (const k of sig[1].split(' ')) { let f; do f = Math.floor(rng() * FILAS); while (f === g.fila); g.fila = f; g.cola.push({ k, f, t }); t += ultima ? 2.4 : 4.2; }
+    letrero(W / 2, 300, ultima ? 'Última oleada' : `Oleada ${g.ola + 1}`, '#ffffff'); son(200, .4, 'sawtooth', .03, 300);
+  }
+  while (g.cola.length && g.cola[0].t <= g.t) { const q = g.cola.shift(); suelta(q.k, q.f); }
+  // piezas
+  for (const e of g.e) { e.vis = Math.max(0, e.vis - dt); e.lento = Math.max(0, e.lento - dt); }
+  for (const u of g.u) {
+    const x = cx(u.c); u.golpe = Math.max(0, u.golpe - dt); u.nace = Math.max(0, u.nace - dt); if (u.act > 0) u.act -= dt; u.reloj -= dt;
+    if (u.k === 'check') { for (const e of g.e) if (Math.abs(e.f - u.f) <= 1 && e.x > x - 40) e.vis = .2; }
+    else if (u.k === 'await') { for (const e of g.e) if (toca(e, u.f) && e.x > x - 30 && e.x < FIN + 10) { e.lento = .2; if (e.esc > 0) dana(e, Math.min(e.esc, 90 * dt)); } }
+    else if (u.reloj > 0) continue;
+    else if (u.k === 'npm') { u.reloj = 13; u.act = .4; g.o.push({ x: x + 34, y: suelo(u.f) - 95, dest: suelo(u.f) - 12, n: 1, v: 7 }); }
+    else if (u.k === 'igual') { if (g.e.some(e => toca(e, u.f) && e.x > x && e.x < FIN + 20 && (e.k !== 'undefined' || e.vis > 0 || e.come))) { u.reloj = 1.3; u.act = .18; g.p.push({ x: x + 14, sale: x + 52, f: u.f }); son(880, .04, 'square', .012); } else u.reloj = .15; }
+    else if (u.k === 'map') { const l = g.e.filter(e => toca(e, u.f) && e.x > x && e.x < FIN + 20); if (l.length) { u.reloj = 2.5; u.act = .5; g.fx.push({ onda: 1, x: x + 30, f: u.f, v: .55, m: .55 }); for (const e of l) dana(e, 34); son(420, .18, 'sine', .05, 840); } else u.reloj = .2; }
+    else if (u.k === 'filter') { u.vida = 0; u.fin = 1; g.fx.push({ anillo: 1, x, y: suelo(u.f) - 40, v: .5, m: .5 }); for (const e of g.e) if (Math.abs(e.x - x) < CW * 1.6 && (toca(e, u.f) || toca(e, u.f - 1) || toca(e, u.f + 1))) dana(e, e.k === 'jefe' ? 300 : 900); son(300, .3, 'triangle', .08, 60); }
+  }
+  // disparos
+  for (const p of g.p) {
+    p.x += 470 * dt;
+    const b = g.e.filter(e => e.vida > 0 && toca(e, p.f) && Math.abs(e.x - (e.k === 'jefe' ? 110 : 0) - p.x) < 34 && (e.k !== 'undefined' || e.vis > 0 || e.come)).sort((a, c) => a.x - c.x)[0];
+    if (b) { dana(b, 20); p.fin = 1; chispas(Math.max(p.x, p.sale), suelo(p.f) - 62, '#ffe27a', 2); } else if (p.x > FIN + 60) p.fin = 1;
+  }
+  g.p = g.p.filter(p => !p.fin);
+  // bugs
+  for (const e of g.e) {
+    if (e.vida <= 0) continue;
+    const B = BUGS[e.k], frente = e.x - (e.k === 'jefe' ? 150 : 0);
+    e.golpe = Math.max(0, e.golpe - dt); if (e.cura > 0) e.cura -= dt; if (e.para > 0) { e.para -= dt; } else {
+      const u = g.u.filter(u => toca(e, u.f) && u.vida > 0 && frente > cx(u.c) - 20 && frente - cx(u.c) < 66)[0];
+      e.come = u ? 1 : 0;
+      if (u) { u.vida -= B.dps * dt * (e.lento ? .6 : 1); u.golpe = .1; if (u.vida <= 0) { chispas(cx(u.c), suelo(u.f) - 40, ['#ffcd03', '#e2373b', '#4fa8ff'], 12); g.fx.push({ humo: 1, x: cx(u.c), y: suelo(u.f) - 30, v: .5, m: .5 }); son(120, .2, 'sawtooth', .05, 60); if (e.k === 'mutante') { e.cura = 1; e.vida = Math.min(e.max, e.vida + 200); letrero(e.x, suelo(e.f) - 120, '+200', '#7be08f'); } } }
+      else { const v = B.vel * (e.lento ? .5 : 1); e.x -= v * dt; e.paso += dt * v / 9; }
+    }
+    if (e.k === 'jefe') jefe(e, dt);
+    if (G.estado !== 'juego') return;
+    if (frente < BX - 34) {
+      if (e.k !== 'jefe' && g.carros[e.f]) { g.carros[e.f] = 0; g.enMarcha.push({ f: e.f, x: 58 }); son(160, .5, 'sawtooth', .06, 420); letrero(120, suelo(e.f) - 90, 'Ctrl+Z'); }
+      else if (frente < BX - 80) return pierde();
+    }
+  }
+  for (const c of g.enMarcha) { c.x += 620 * dt; for (const e of g.e) if (e.f === c.f && e.k !== 'jefe' && Math.abs(e.x - c.x) < 60) { e.esc = 0; e.seco = 1; dana(e, 9999); } }
+  g.enMarcha = g.enMarcha.filter(c => c.x < W + 80); g.u = g.u.filter(u => u.vida > 0); g.e = g.e.filter(e => e.vida > 0);
+  efectos(dt);
+  if (g.ola === g.m.olas.length - 1 && !g.cola.length && !g.e.length) gana();
+  else consejo();
+}
+function jefe(e, dt) {
+  if (e.x > FIN - 70) e.x -= 60 * dt;   // entra deprisa y después avanza despacio
+  if (e.ataca > 0) e.ataca -= dt;
+  if ((e.preg -= dt) <= 0) { e.preg = CADA; return pregunta({ jefe: 1, sola: 1 }); }
+  if (e.para > 0) return;   // aturdido: ni llama a otros bugs ni ataca
+  if ((e.cria -= dt) <= 0) { e.cria = 7.5; const f = Math.floor(rng() * FILAS); suelta(elige(['errata', 'errata', 'doble', 'undefined', 'texto']), f, f === 1 || f === 2 ? e.x - 190 : FIN + 40); }
+  if ((e.tiro -= dt) <= 0) { e.tiro = 10; const u = elige(G.u); if (u) { e.ataca = .5; u.vida -= 140; u.golpe = .4; chispas(cx(u.c), suelo(u.f) - 50, ['#e2373b', '#ffcd03'], 14); letrero(cx(u.c), suelo(u.f) - 100, 'TypeError', '#ff8a8a'); son(110, .25, 'sawtooth', .06, 70); } }
+}
+function efectos(dt) { for (const f of G.fx) { f.v -= dt; if (f.vx != null) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 520 * dt; } else if (f.txt) f.y -= 24 * dt; } G.fx = G.fx.filter(f => f.v > 0); }
+function consejo() {
+  if (G.i !== 0 || G.aviso > 0 || S.e[0]) return;
+  const t = !G.puestas.npm ? 'Elige <b>npm</b> arriba y colócalo en la primera columna: te dará paquetes.' : !G.puestas.igual ? 'Ahora pon <b>===</b> detrás, en el carril por el que venga un bug.' : G.ola < 1 && G.t > 22 && !G.puestas.const ? 'Un <b>const</b> delante protege lo que tengas en ese carril.' : '';
+  if (t !== G.consejo) { G.consejo = t; avisa(t); if (t) G.aviso = -1; }
+}
+function avisa(html, img, seg = 0) { const a = $('#aviso'); a.innerHTML = html ? (img ? `<img src="${IMG[img]}" alt="">` : '') + `<span>${html}</span>` : ''; if (G) { G.aviso = seg; if (!html) G.consejo = ''; } }
+
+/* ---------------------------------------------------------------- hojas */
+let alCerrar = null;
+const fondo = v => { $('#juego').inert = $('#menu').inert = v; };   // con una hoja abierta, lo de detrás no recibe teclado
+function hoja(html, clase = '') { const m = $('#modal'); alCerrar = null; fondo(true); m.innerHTML = `<div class="papel ${clase}" role="dialog" aria-modal="true">${html}</div>`; m.hidden = false; m.querySelector('.cuerpo')?.scrollTo(0, 0); return m; }
+function cierra() { fondo(false); $('#modal').hidden = true; $('#modal').innerHTML = ''; alCerrar = null; if (G) { G.estado = 'juego'; $('#lienzo').focus({ preventScroll: true }); } }
+function abreRevision(sola) { if (!G || !G.rev.hay || G.estado !== 'juego') return; G.rev.hay--; pregunta({ sola: sola === 1 }); }
+function pregunta(op) {
+  const g = G, p = eligePregunta(g), num = g.hechas.length + 1; g.estado = 'hoja';
+  const l = baraja([p.ok, ...p.no]), cual = op.jefe ? 'El TypeError pregunta' : `Revisión de código ${g.hechas.filter(h => !h.jefe).length + 1} de ${REVISIONES}`;
+  const ops = `<div class="ops ${op.sola ? 'espera' : ''}">${l.map((o, i) => `<button class="op ${p.cod ? 'codigo' : ''}" data-i="${i}"><b>${i + 1}</b><span>${p.cod ? esc(o) : fmt(o)}</span></button>`).join('')}<div class="porque" role="status"></div></div>`;
+  const m = hoja(`<div class="cab" style="--c:${op.jefe ? 'var(--rojo)' : 'var(--azul)'}"><span>${cual}</span><span>${TEMAS[p.t]} · episodio ${EPI[p.t]}</span></div>
+    <div class="cuerpo"><div class="preg ${p.code ? '' : 'sola'}"><div><p class="q">${fmt(p.q)}</p>${p.code ? `<pre>${color(p.code)}</pre>` : ''}</div>${ops}</div></div>
+    <div class="final"><p></p><button class="boton" id="seguir" disabled style="visibility:hidden">Seguir</button></div>`, p.code ? '' : 'medio');
+  let hecho = 0;
+  const contesta = i => {
+    if (hecho) return; hecho = 1;
+    const bien = l[i] === p.ok, b = [...m.querySelectorAll('.op')]; anota(p, bien); g.hechas.push({ p, bien, dijo: l[i], jefe: op.jefe, num });
+    b.forEach((x, k) => { x.disabled = true; if (l[k] === p.ok) { x.classList.add('bien'); x.firstChild.textContent = '✓'; } else if (k === i) { x.classList.add('mal'); x.firstChild.textContent = '✗'; } });
+    m.querySelector('.porque').innerHTML = `<b>${bien ? 'Correcto.' : 'No es esa.'}</b>${fmt(p.why)}`;
+    let pie;
+    g.paq += bien ? PREMIO : 1;
+    if (op.jefe) pie = bien ? `El TypeError se queda aturdido ${ATURDE} segundos. +${PREMIO} paquetes.` : '+1 paquete. El TypeError sigue avanzando y esta pregunta volverá a salir.';
+    else pie = bien ? `+${PREMIO} paquetes` : '+1 paquete. Esta pregunta volverá a salir.';
+    m.querySelector('.final p').textContent = pie; son(bien ? 660 : 180, .2, 'sine', .07, bien ? 990 : 120);
+    const s = m.querySelector('#seguir'); s.disabled = false; s.style.visibility = ''; m.querySelector('.porque').scrollIntoView({ block: 'nearest' });
+    setTimeout(() => s.isConnected && s.focus({ preventScroll: true }), 250);
+    s.onclick = () => { cierra(); if (op.jefe && g.jefe && bien) { g.jefe.para = ATURDE; letrero(g.jefe.x - 60, 200, '¡Aturdido!', '#ffffff'); } };
+  };
+  const desde = performance.now() + (op.sola ? 700 : 250); g.pulsa = i => { if (performance.now() >= desde) contesta(i); };
+  m.querySelectorAll('.op').forEach(b => b.onclick = () => g.pulsa(+b.dataset.i)); g.contesta = contesta; g.opciones = l; g.actual = p;
+}
+function pausa() {
+  if (!G || G.estado !== 'juego') return; G.estado = 'hoja';
+  const m = hoja(`<div class="cab">Pausa</div><div class="cuerpo"><h2>${G.m.n}</h2><p>Teclado: números para elegir pieza, flechas e Intro para colocarla, <code>R</code> para la revisión y <code>P</code> para la pausa.</p></div>
+    <div class="final"><button class="boton otro" id="salir">Salir al menú</button><button class="boton" id="seguir">Seguir</button></div>`, 'corto');
+  m.querySelector('#seguir').onclick = cierra; m.querySelector('#salir').onclick = menu; m.querySelector('#seguir').focus(); alCerrar = cierra;
+}
+const falladas = g => { const v = new Map(); for (const h of g.hechas) if (!h.bien) v.set(h.p.id, h); return [...v.values()]; };
+const listaFalladas = l => l.length ? `<h3>Para repasar</h3><div class="falladas">${l.map(({ p }) => `<div><b>${fmt(p.q)}</b>${p.code ? `<pre>${color(p.code)}</pre>` : '<br>'}Respuesta: ${p.cod ? `<code>${esc(p.ok)}</code>` : fmt(p.ok)}. ${fmt(p.why)}</div>`).join('')}</div>` : '<p>No has fallado ninguna. En la próxima partida saldrán otras preguntas.</p>';
+function gana() {
+  const g = G; if (g.estado === 'fin') return; g.estado = 'fin'; son(520, .5, 'sine', .08, 1040);
+  const ok = g.hechas.filter(h => h.bien).length, n = g.hechas.length, r = n ? ok / n : 0;
+  const est = Math.max(1, (r >= .85 ? 3 : r >= .6 ? 2 : 1) - (g.ayudas ? 1 : 0)); S.e[g.i] = Math.max(S.e[g.i] || 0, est);
+  S.partidas.push({ m: g.i, fin: Date.now(), seg: Math.round(g.real), est, ok, n, des: g.ayudas, r: g.hechas.map(h => [h.p.id, h.bien ? 1 : 0, h.jefe ? 1 : 0]) }); S.partidas = S.partidas.slice(-150); guarda();
+  g.res = { ok, n, est }; avisa(''); finalPartida(g);
+}
+function finalPartida(g) {
+  const { ok, n, est } = g.res;
+  const m = hoja(`<div class="cab" style="--c:var(--verde)"><span>${g.m.n}</span><span class="estrellas">${'★'.repeat(est)}<i>${'★'.repeat(3 - est)}</i></span></div>
+    <div class="cuerpo"><h2>Código en producción, sin bugs</h2><p><span class="nota">${ok} de ${n}</span> respuestas correctas${est < 3 ? `. Para la ${est === 1 ? 'segunda estrella: 60' : 'tercera estrella: 85'} % de aciertos${g.ayudas ? ' y sin deshacer' : ''}.` : '.'}</p>${listaFalladas(falladas(g))}</div>
+    <div class="final"><button class="boton otro" id="salir">Menú</button><button class="boton otro" id="informe">Descargar informe</button><button class="boton" id="otra">Otra partida</button></div>`);
+  m.querySelector('#salir').onclick = menu; m.querySelector('#informe').onclick = () => informe(() => finalPartida(g)); m.querySelector('#otra').onclick = () => empieza(g.i); m.querySelector('#otra').focus();
+}
+
+/* ---------------------------------------------------------------- informe para descargar */
+const limpio = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'alumno';
+const fecha = x => new Date(x).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }), mmss = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
+function descarga(nombre, texto, tipo) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo })); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  if (window.DC_PRUEBA) (window.DC_DESCARGAS ??= []).push({ nombre, texto });
+}
+function informe(volver = cierra) {
+  const a = S.alumno || {}, h = hoja(`<div class="cab">Informe de repaso</div><div class="cuerpo"><h2>Descarga tu informe</h2>
+    <p>Recoge tus misiones, el taller, cómo vas en cada tema y lo que conviene repasar${S.partidas.length || S.talleres.length ? '' : '. Todavía no has terminado ninguna misión ni ningún taller, así que saldrá casi vacío'}. Escribe tu nombre para que se sepa de quién es. No pongas el DNI ni otros datos.</p>
+    <div class="datos"><label>Nombre<input id="inom" maxlength="40" autocomplete="off" value="${esc(a.nombre || '')}"></label><label>Apellidos<input id="iape" maxlength="60" autocomplete="off" value="${esc(a.apellidos || '')}"></label><label>Grupo<input id="igru" maxlength="20" autocomplete="off" value="${esc(a.grupo || '2.º DAM')}"></label></div>
+    <p class="err" id="ierr" role="status"></p></div>
+    <div class="final"><button class="boton otro" id="salir">Volver</button><button class="boton otro" id="icsv">Datos en CSV</button><button class="boton otro" id="ijson">Datos en JSON</button><button class="boton" id="seguir">Descargar informe</button></div>`, 'medio');
+  const $h = q => h.querySelector(q), msg = (t, bien) => { $h('#ierr').textContent = t; $h('#ierr').style.color = bien ? 'var(--verde)' : ''; };
+  const lee = () => {
+    const d = { nombre: $h('#inom').value.trim(), apellidos: $h('#iape').value.trim(), grupo: $h('#igru').value.trim() || '2.º DAM' };
+    if (!d.nombre || !d.apellidos) { msg('Escribe tu nombre y tus apellidos.'); (d.nombre ? $h('#iape') : $h('#inom')).focus(); return null; }
+    S.alumno = d; guarda(); return d;
+  };
+  const base = d => `DEFENSA_DEL_CODIGO_${limpio(d.apellidos)}_${limpio(d.nombre)}`;
+  $h('#seguir').onclick = () => { const d = lee(); if (d) { descarga(base(d) + '.html', informeHTML(d), 'text/html;charset=utf-8'); msg(`Descargado ${base(d)}.html. Está en la carpeta Descargas.`, 1); } };
+  $h('#icsv').onclick = () => { const d = lee(); if (d) { descarga(base(d) + '.csv', informeCSV(d), 'text/csv;charset=utf-8'); msg(`Descargado ${base(d)}.csv.`, 1); } };
+  $h('#ijson').onclick = () => { const d = lee(); if (d) { descarga(base(d) + '.json', informeJSON(d), 'application/json;charset=utf-8'); msg(`Descargado ${base(d)}.json.`, 1); } };
+  $h('#salir').onclick = volver; alCerrar = volver;
+  h.querySelectorAll('input').forEach(i => i.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); $h('#seguir').click(); } });
+  (a.nombre ? $h('#seguir') : $h('#inom')).focus();
+}
+function informeHTML(d) {
+  const P = S.partidas, porId = Object.fromEntries(PREGUNTAS.map(p => [p.id, p])), pc = (x, y) => y ? Math.round(100 * x / y) + ' %' : '—';
+  const resp = P.flatMap(p => p.r.map(([id, b]) => ({ id, b, t: porId[id]?.t }))), bien = resp.filter(x => x.b).length;
+  const estr = n => `<span class="est">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`;
+  const misiones = MISIONES.map((m, i) => { const l = P.filter(p => p.m === i), ok = l.reduce((x, p) => x + p.ok, 0), n = l.reduce((x, p) => x + p.n, 0); return `<tr><td><b>${i + 1}. ${esc(m.n)}</b><div class="small">${esc(m.ep)} · ${esc(m.de)}</div></td><td class="c">${l.length}</td><td class="c">${estr(S.e[i] || 0)}</td><td class="c">${pc(ok, n)}</td><td class="c">${i === 3 ? (l.length ? 'Sí' : 'No') : '—'}</td></tr>`; }).join('');
+  const temas = Object.entries(TEMAS).map(([k, t]) => { const l = PREGUNTAS.filter(p => p.t === k), r = resp.filter(x => x.t === k), rb = r.filter(x => x.b).length; return `<tr><td class="c">${EPI[k]}</td><td>${esc(t)}</td><td class="c">${l.filter(alDia).length} de ${l.length}</td><td class="c">${r.length}</td><td class="c">${pc(rb, r.length)}</td><td><div class="bar"><span style="width:${r.length ? 100 * rb / r.length : 0}%"></span></div></td></tr>`; }).join('');
+  const talleres = BANCOS.map((B, b) => { const r = S.tb[b], l = S.talleres.filter(t => t.b === b); return `<tr><td><b>Taller ${b + 1}. ${esc(B.n)}</b><div class="small">${esc(B.ep)}</div></td><td class="c">${r?.veces || 0}</td><td class="c">${r ? `${r.mejor} de ${r.n}` : '—'}</td><td class="c">${l.length ? fecha(l.at(-1).fin) : '—'}</td></tr>`; }).join('')
+    + `<tr><td><b>Repaso de lo fallado</b></td><td class="c">${S.talleres.filter(t => t.b < 0).length}</td><td class="c">—</td><td class="c">${S.ruta.repaso ? fecha(S.ruta.repaso) : '—'}</td></tr>`;
+  const repasarT = TARJETAS.filter(c => S.q[c.id] && !S.q[c.id].ult), plano = (c, s) => esc(s);
+  const repasar = PREGUNTAS.filter(p => S.q[p.id] && !S.q[p.id].ult);
+  const listaT = repasarT.map(c => `<div class="rep"><b>${fmt(c.q)}</b> <span class="small">· Taller ${c.b + 1}, ${TIPO[c.tipo]} · ${esc(TEMAS[c.t])} (episodio ${EPI[c.t]})</span>${c.code ? `<pre>${esc(c.code)}</pre>` : ''}<div class="sol">${solucion(c, plano)}${fmt(c.why)}</div></div>`).join('');
+  const lista = repasar.length || repasarT.length ? listaT + repasar.map(p => `<div class="rep"><b>${fmt(p.q)}</b> <span class="small">· ${esc(TEMAS[p.t])} (episodio ${EPI[p.t]})</span>${p.code ? `<pre>${esc(p.code)}</pre>` : ''}<p>Respuesta: ${p.cod ? `<code>${esc(p.ok)}</code>` : fmt(p.ok)}. ${fmt(p.why)}</p></div>`).join('') : '<p>Nada: acertaste todo la última vez que salió.</p>';
+  const hist = P.slice().reverse().slice(0, 40).map(p => `<tr><td>${fecha(p.fin)}</td><td>${p.m + 1}. ${esc(MISIONES[p.m].n)}</td><td class="c">${mmss(p.seg)}</td><td class="c">${p.ok} de ${p.n}</td><td class="c">${estr(p.est)}</td><td class="c">${p.des ? 'Sí (' + p.des + ')' : 'No'}</td></tr>`).join('');
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe · Defensa del código · ${esc(d.apellidos)}, ${esc(d.nombre)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0;background:#edf3ea;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#1f2a22}.pag{max-width:960px;margin:18px auto;background:#fff;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.12);overflow:hidden}
+header{background:linear-gradient(120deg,#1f3a26,#2f7d3c);color:#fff;padding:20px 28px}header small{color:#ffcd03;font-weight:700;letter-spacing:2px}header h1{margin:2px 0;font-size:26px}header p{margin:0;opacity:.9}
+section{padding:14px 28px;border-top:1px solid #e3e8e0}h2{font-size:17px;margin:4px 0 10px;border-left:6px solid #ffcd03;padding-left:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #dfe5dc;padding:5px 8px;vertical-align:top}th{background:#f2f6f0;text-align:left;font-size:13px}.c{text-align:center}.small{font-size:12px;color:#55605a}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.kpi{background:#f6f9f4;border:1px solid #dfe5dc;border-radius:8px;padding:8px;text-align:center}.kpi b{display:block;font-size:21px}.kpi span{font-size:12px;color:#55605a}
+.bar{background:#e8eee5;border-radius:6px;height:12px;min-width:90px;overflow:hidden}.bar span{display:block;height:100%;background:#2f9e55}.est{color:#e0a800;letter-spacing:1px}.est i{color:#c9d2c5;font-style:normal}
+.rep{border-top:1px solid #e3e8e0;padding:8px 0}pre{background:#141c33;color:#eef1fb;border-radius:6px;padding:8px 10px;font:13px/1.45 Consolas,monospace;white-space:pre-wrap;margin:6px 0}code{font-family:Consolas,monospace;background:#eef2ea;padding:0 4px;border-radius:3px}.rep p,.sol{margin:4px 0}
+.nota{font-size:12px;color:#55605a;background:#f6f9f4;border:1px solid #dfe5dc;border-radius:8px;padding:10px}.barra{position:sticky;top:0;background:#1f3a26;color:#fff;text-align:center;padding:9px}.barra button{font:700 15px 'Segoe UI',Arial;padding:7px 18px;border:0;border-radius:8px;background:#ffcd03;cursor:pointer}
+@media print{body{background:#fff}.pag{box-shadow:none;margin:0;max-width:none}.barra{display:none}header,.bar span,.kpi{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr,.rep{break-inside:avoid}}</style></head><body>
+<div class="barra">Para entregarlo en PDF: <button onclick="print()">Imprimir o guardar como PDF</button></div><div class="pag">
+<header><small>INFORME DE REPASO</small><h1>Defensa del código</h1><p>LEGO Developer Studio · Desarrollo de Interfaces · Episodios 1, 2 y 3</p></header>
+<section><h2>Alumno o alumna</h2><table><tr><th style="width:30%">Nombre</th><td><b>${esc(d.apellidos)}, ${esc(d.nombre)}</b></td></tr><tr><th>Grupo</th><td>${esc(d.grupo)}</td></tr><tr><th>Informe generado</th><td>${fecha(Date.now())}</td></tr><tr><th>Ruta de repaso</th><td>${RUTA.filter(hecho).length} de ${RUTA.length} pasos hechos</td></tr><tr><th>Estado</th><td>${completo() ? '<b>Juego completado</b>: las cuatro misiones terminadas y el TypeError derrotado' : '<b>En curso</b>: informe provisional'}</td></tr></table></section>
+<section><h2>Resumen</h2><div class="kpis"><div class="kpi"><b>${P.length}</b><span>misiones terminadas</span></div><div class="kpi"><b>${mmss(P.reduce((x, p) => x + p.seg, 0))}</b><span>tiempo de juego</span></div><div class="kpi"><b>${resp.length}</b><span>preguntas respondidas</span></div><div class="kpi"><b>${pc(bien, resp.length)}</b><span>de aciertos en las misiones</span></div><div class="kpi"><b>${BANCOS.filter((B, b) => S.tb[b]?.veces).length} de ${BANCOS.length}</b><span>bancos del taller sellados</span></div></div></section>
+<section><h2>Misiones</h2><table><tr><th>Misión</th><th class="c">Veces terminada</th><th class="c">Mejor resultado</th><th class="c">Aciertos</th><th class="c">Jefe derrotado</th></tr>${misiones}</table></section>
+<section><h2>Taller y repaso</h2><table><tr><th>Actividad</th><th class="c">Veces completada</th><th class="c">Mejor resultado a la primera</th><th class="c">Última vez</th></tr>${talleres}</table></section>
+<section><h2>Por temas</h2><table><tr><th class="c">Episodio</th><th>Tema</th><th class="c">Acertadas la última vez</th><th class="c">Respuestas</th><th class="c">Aciertos</th><th></th></tr>${temas}</table></section>
+<section><h2>Para repasar</h2><p class="small">Lo que fallaste la última vez que salió, en las misiones o en el taller, con la respuesta y su explicación.</p>${lista}</section>
+<section><h2>Últimas partidas</h2>${hist ? `<table><tr><th>Fecha</th><th>Misión</th><th class="c">Duración</th><th class="c">Aciertos</th><th class="c">Estrellas</th><th class="c">Deshacer</th></tr>${hist}</table>` : '<p>Todavía no hay ninguna misión terminada.</p>'}</section>
+<section><div class="nota">Este informe se genera en el navegador a partir del progreso guardado en este equipo. Es una evidencia de actividad para repasar, no una calificación, y puede modificarse técnicamente: no es una certificación antifraude. Si se borra el progreso del juego, se pierde.</div></section></div></body></html>`;
+}
+const completo = () => MISIONES.every((m, i) => S.partidas.some(p => p.m === i));
+function informeJSON(d) {
+  const porId = Object.fromEntries([...PREGUNTAS, ...TARJETAS].map(p => [p.id, p]));
+  return JSON.stringify({ juego: 'Defensa del código', modulo: 'Desarrollo de Interfaces', alumno: d, generado: new Date().toISOString(), estado: completo() ? 'completado' : 'en curso',
+    misiones: MISIONES.map((m, i) => ({ mision: i + 1, nombre: m.n, episodios: m.ep, mejorEstrellas: S.e[i] || 0, vecesTerminada: S.partidas.filter(p => p.m === i).length })),
+    partidas: S.partidas.map(p => ({ mision: p.m + 1, fin: new Date(p.fin).toISOString(), segundos: p.seg, estrellas: p.est, aciertos: p.ok, preguntas: p.n, deshacer: p.des, respuestas: p.r.map(([id, b, j]) => ({ id, episodio: EPI[porId[id]?.t] ?? '', tema: TEMAS[porId[id]?.t] ?? '', correcta: !!b, preguntaDelJefe: !!j })) })),
+    ruta: RUTA.map((s, j) => ({ paso: j + 1, nombre: nombrePaso(s), hecho: hecho(s) })),
+    bancos: BANCOS.map((B, b) => ({ banco: b + 1, nombre: B.n, episodios: B.ep, vecesCompletado: S.tb[b]?.veces || 0, mejorALaPrimera: S.tb[b]?.mejor ?? null, tarjetas: TARJETAS.filter(c => c.b === b).length })),
+    talleres: S.talleres.map(t => ({ actividad: t.b < 0 ? 'Repaso de lo fallado' : `Taller ${t.b + 1}`, fin: new Date(t.fin).toISOString(), segundos: t.seg, aciertosALaPrimera: t.ok, tarjetas: t.n, respuestas: t.r.map(([id, b]) => ({ id, tipo: TIPO[porId[id]?.tipo || 'test'], episodio: EPI[porId[id]?.t] ?? '', tema: TEMAS[porId[id]?.t] ?? '', correcta: !!b })) })),
+    ultimaRespuesta: Object.fromEntries(Object.entries(S.q).map(([id, x]) => [id, x.ult ? 'correcta' : 'incorrecta'])) }, null, 1);
+}
+function informeCSV(d) {
+  const porId = Object.fromEntries([...PREGUNTAS, ...TARJETAS].map(p => [p.id, p])), q = v => { const t = String(v ?? ''); return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const filas = [['Nombre', 'Apellidos', 'Grupo', 'Fecha', 'Actividad', 'Pregunta', 'Episodio', 'Tema', 'Momento', 'Resultado', 'Enunciado']];
+  for (const p of S.partidas) for (const [id, b, j] of p.r) filas.push([d.nombre, d.apellidos, d.grupo, fecha(p.fin), `${p.m + 1}. ${MISIONES[p.m].n}`, id, EPI[porId[id]?.t] ?? '', TEMAS[porId[id]?.t] ?? '', j ? 'Pregunta del jefe' : 'Revisión de código', b ? 'Correcta' : 'Incorrecta', (porId[id]?.q ?? '').replace(/`/g, '')]);
+  for (const t of S.talleres) for (const [id, b] of t.r) { const x = porId[id]; filas.push([d.nombre, d.apellidos, d.grupo, fecha(t.fin), t.b < 0 ? 'Repaso de lo fallado' : `Taller ${t.b + 1}. ${BANCOS[t.b].n}`, id, EPI[x?.t] ?? '', TEMAS[x?.t] ?? '', `${t.b < 0 ? 'Repaso' : 'Taller'}: ${TIPO[x?.tipo || 'test']}`, b ? 'Correcta' : 'Incorrecta', (x?.q ?? '').replace(/`/g, '')]); }
+  return '\ufeff' + filas.map(f => f.map(q).join(';')).join('\r\n');
+}
+function pierde() {
+  const g = G; if (g.estado !== 'juego') return; g.estado = 'hoja'; son(200, .6, 'sawtooth', .07, 60);
+  const m = hoja(`<div class="cab" style="--c:var(--rojo)">Producción caída</div><div class="cuerpo"><h2>Ha entrado un bug</h2><p>Puedes deshacer y seguir desde aquí: los bugs retroceden, llegan con menos vida y recuperas los <code>Ctrl+Z</code>. Te costará una estrella.</p></div>
+    <div class="final"><button class="boton otro" id="salir">Salir al menú</button><button class="boton" id="seguir">Deshacer y seguir</button></div>`, 'corto');
+  m.querySelector('#salir').onclick = menu;
+  m.querySelector('#seguir').onclick = () => { g.ayudas++; g.fuerza = Math.max(.35, g.fuerza * .6); g.carros = [1, 1, 1, 1]; g.paq += 6; for (const e of g.e) { e.x = Math.min(FIN + 30, e.x + CW * 4); e.come = 0; if (e.k === 'jefe') dana(e, e.max * .25); else e.vida *= .5; } cierra(); };
+  m.querySelector('#seguir').focus();
+}
+function presenta(i) {
+  const m = MISIONES[i], pasos = i === 0 ? `<p><b>Cómo se juega.</b> Los bugs entran por la derecha. Gasta paquetes en colocar piezas y no dejes que lleguen a producción. Cada ${CADA} segundos hay una revisión de código: aciertas y ganas ${PREMIO} paquetes.</p>` : '';
+  const h = hoja(`<div class="cab"><span>Misión ${i + 1} · ${m.ep}</span><span>${m.min} minutos · ${REVISIONES} preguntas${i === 3 ? ' y el jefe' : ''}</span></div>
+    <div class="cuerpo"><h2>${m.n}</h2>${pasos}<h3>${['Tus piezas', 'Pieza nueva', 'Piezas nuevas', 'Tu última pieza'][i]}</h3>${fichasP(m.nuevas)}<h3>${i ? 'Cuidado con' : 'Los bugs'}</h3>${fichasB(m.bugs)}</div>
+    <div class="final"><button class="boton otro" id="salir">Volver</button><button class="boton" id="seguir">Empezar</button></div>`);
+  h.querySelector('#salir').onclick = () => { cierra(); }; h.querySelector('#seguir').onclick = () => empieza(i); h.querySelector('#seguir').focus({ preventScroll: true }); alCerrar = cierra;
+}
+function guia() {
+  const h = hoja(`<div class="cab">Piezas y bugs</div><div class="cuerpo"><h3 style="margin-top:0">Piezas</h3>${fichasP(Object.keys(PIEZAS))}<h3>Bugs</h3>${fichasB(Object.keys(BUGS).filter(k => BUGS[k].juego))}</div><div class="final"><button class="boton" id="seguir">Cerrar</button></div>`);
+  h.querySelector('#seguir').onclick = cierra; h.querySelector('#seguir').focus({ preventScroll: true }); alCerrar = cierra;
+}
+/* ---------------------------------------------------------------- taller: tarjetas de código sin reloj ni bugs */
+const TIPO = { sale: '¿Qué imprime?', bug: 'Encuentra el bug', orden: 'Ordena el código', explica: 'Explícalo', test: 'Pregunta' };
+const QUE_ES = { sale: 'Lees el código y eliges qué escribe.', bug: 'Tocas la línea que hay que cambiar y eliges cómo arreglarla.', orden: 'Colocas las líneas en el orden en que funcionan.', explica: 'Eliges cómo lo explicarías en la defensa.' };
+let TL = null;   // tarjetas en curso: un banco del taller o el repaso final
+const pinta = (c, s) => c.lang === 'sh' ? esc(s) : color(s);
+const solucion = (c, f = pinta) => c.tipo === 'orden' ? `Así funciona:<pre>${f(c, (c.fijo ? c.fijo + '\n' : '') + c.piezas.join('\n'))}</pre>` : c.tipo === 'bug' ? `Hay que cambiar la línea ${c.mala + 1}: <code>${esc(c.ok)}</code>. ` : `Respuesta: ${c.cod ? `<code>${esc(c.ok)}</code>` : fmt(c.ok)}. `;
+const RUTA = [{ m: 0, min: 10 }, { b: 0, min: 12 }, { m: 1, min: 10 }, { b: 1, min: 12 }, { d: 1, min: 10 }, { m: 2, min: 10 }, { b: 2, min: 15 }, { m: 3, min: 15 }, { r: 1, min: 15 }];
+const hecho = s => s.m != null ? S.partidas.some(p => p.m === s.m) : s.b != null ? !!S.tb[s.b]?.veces : s.d ? !!S.ruta.descanso : !!S.ruta.repaso;
+const siguiente = () => RUTA.find(s => !hecho(s));
+const nombrePaso = s => s.m != null ? `Misión ${s.m + 1}. ${MISIONES[s.m].n}` : s.b != null ? `Taller ${s.b + 1}. ${BANCOS[s.b].n}` : s.d ? 'Descanso' : 'Repaso de lo fallado';
+const abrePaso = s => s.m != null ? presenta(s.m) : s.b != null ? abreBanco(s.b) : s.d ? descanso() : repasoFinal();
+function abreBanco(b) {
+  const B = BANCOS[b], l = TARJETAS.filter(c => c.b === b), r = S.tb[b];
+  const h = hoja(`<div class="cab" style="--c:var(--madera)"><span>Taller ${b + 1} · ${B.ep}</span><span>${l.length} tarjetas · sin reloj</span></div>
+    <div class="cuerpo"><h2>${esc(B.n)}</h2><p>Aquí no hay bugs ni reloj: lee el código con calma. Si fallas una tarjeta, verás por qué y volverá a salir al final.${r ? ` Tu mejor vez: ${r.mejor} de ${r.n} a la primera.` : ''}</p>
+    <h3>Cuatro tipos de tarjeta</h3><div class="tipos">${Object.keys(QUE_ES).map(k => `<div><b>${TIPO[k]}</b><span>${QUE_ES[k]}</span></div>`).join('')}</div><p class="small" style="margin-top:14px">Con el teclado: los números eligen; en «Ordena el código», la tecla de borrar quita la última línea.</p></div>
+    <div class="final"><button class="boton otro" id="salir">Volver</button><button class="boton" id="seguir">Empezar</button></div>`, 'medio');
+  h.querySelector('#salir').onclick = cierra; h.querySelector('#seguir').onclick = () => taller(b, l); h.querySelector('#seguir').focus({ preventScroll: true }); alCerrar = cierra;
+}
+function taller(b, lista) { TL = { b, cola: lista.slice(), i: 0, hechas: [], ini: Date.now() }; tarjeta(); }
+function tarjeta() {
+  const T = TL, c = T.cola[T.i], tipo = c.tipo || 'test', otra = T.cola.indexOf(c) < T.i;
+  const puntos = `<div class="puntos" aria-hidden="true">${T.cola.map((x, k) => `<i class="${k < T.i ? (T.hechas[k].bien ? 'ok' : 'ko') : k === T.i ? 'ya' : ''}"></i>`).join('')}</div>`;
+  let cuerpo;
+  if (tipo === 'orden') cuerpo = `<p class="q">${fmt(c.q)}</p><div class="orden"><div><h3>Tu código</h3>${c.fijo ? `<pre class="fijo">${pinta(c, c.fijo)}</pre>` : ''}<ol class="montaje"></ol></div><div><h3>Líneas para colocar</h3><div class="disponibles"></div><div class="porque" role="status"></div></div></div>`;
+  else if (tipo === 'bug') cuerpo = `<div class="preg"><div><p class="q">${fmt(c.q)}</p><div class="lineas">${c.code.split('\n').map((x, i) => `<button class="lin" data-i="${i}"><i>${i + 1}</i><span>${pinta(c, x) || ' '}</span></button>`).join('')}</div></div><div><p class="paso2">Primero, toca la línea que hay que cambiar.</p><div class="ops" hidden></div><div class="porque" role="status"></div></div></div>`;
+  else cuerpo = `<div class="preg ${c.code ? '' : 'sola'}"><div><p class="q">${fmt(c.q)}</p>${c.code ? `<pre>${pinta(c, c.code)}</pre>` : ''}</div><div><div class="ops"></div><div class="porque" role="status"></div></div></div>`;
+  const m = hoja(`<div class="cab" style="--c:${T.b < 0 ? 'var(--azul)' : 'var(--madera)'}"><span>${T.b < 0 ? 'Repaso' : `Taller ${T.b + 1}`} · tarjeta ${T.i + 1} de ${T.cola.length}${otra ? ' · otra vez' : ''}</span><span><span class="tipo">${TIPO[tipo]}</span>${esc(TEMAS[c.t])} · ep. ${EPI[c.t]}</span></div>
+    <div class="cuerpo">${cuerpo}</div><div class="final">${puntos}<button class="boton otro" id="salir">Salir</button><button class="boton" id="seguir" disabled>${tipo === 'orden' ? 'Comprobar' : 'Seguir'}</button></div>`, c.code || tipo === 'orden' ? '' : 'medio');
+  const $m = q => m.querySelector(q), seguir = $m('#seguir');
+  if (tipo !== 'orden') seguir.style.visibility = 'hidden';
+  $m('#salir').onclick = menu; alCerrar = menu; T.carta = c; T.papel = $m('.papel');
+  const termina = (bien, txt, extra = '') => {
+    T.hechas[T.i] = { c, bien }; anota(c, bien); T.tecla = null;
+    const vuelve = !bien && T.cola.filter(x => x === c).length < 2; if (vuelve) T.cola.push(c);
+    $m('.porque').innerHTML = `<b>${txt}</b>${extra}${fmt(c.why)}${vuelve ? ' Esta tarjeta volverá a salir al final.' : ''}`;
+    son(bien ? 660 : 180, .2, 'sine', .07, bien ? 990 : 120);
+    seguir.textContent = 'Seguir'; seguir.disabled = false; seguir.style.visibility = '';
+    seguir.onclick = () => { T.i++; if (T.i < T.cola.length) tarjeta(); else finTaller(); };
+    $m('.porque').scrollIntoView({ block: 'nearest' }); setTimeout(() => seguir.isConnected && seguir.focus({ preventScroll: true }), 250);
+  };
+  const opciones = (cont, l, cod, alElegir) => {
+    cont.innerHTML = l.map((o, i) => `<button class="op ${cod ? 'codigo' : ''}" data-i="${i}"><b>${i + 1}</b><span>${cod ? esc(o) : fmt(o)}</span></button>`).join(''); cont.hidden = false;
+    const bs = [...cont.querySelectorAll('.op')], elige = i => {
+      if (!bs[i] || bs[i].disabled) return;
+      bs.forEach((x, k) => { x.disabled = true; if (l[k] === c.ok) { x.classList.add('bien'); x.firstChild.textContent = '✓'; } else if (k === i) { x.classList.add('mal'); x.firstChild.textContent = '✗'; } });
+      alElegir(l[i] === c.ok);
+    };
+    bs.forEach((x, i) => x.onclick = () => elige(i)); T.tecla = ev => { const n = +ev.key; if (n >= 1 && n <= l.length) elige(n - 1); }; T.opciones = l;
+  };
+  if (tipo === 'orden') {
+    let mezcla; do mezcla = baraja(c.piezas.map((_, i) => i)); while (mezcla.every((x, i) => x === i));
+    const puestas = [], mont = $m('.montaje'), disp = $m('.disponibles');
+    const pon = k => { puestas.push(k); dibujaO(); if (puestas.length === c.piezas.length) seguir.focus({ preventScroll: true }); };
+    const dibujaO = () => {
+      const libres = mezcla.filter(k => !puestas.includes(k));
+      mont.innerHTML = puestas.map((k, j) => `<li><button class="pz" data-k="${k}" title="Quitar esta línea"><i>${j + 1}</i><span>${pinta(c, c.piezas[k])}</span></button></li>`).join('') + libres.map((_, j) => `<li class="hueco">${puestas.length + j + 1}</li>`).join('');
+      disp.innerHTML = libres.length ? libres.map((k, j) => `<button class="pz" data-k="${k}"><i>${j + 1}</i><span>${pinta(c, c.piezas[k])}</span></button>`).join('') : '<p class="small">Todas colocadas. Pulsa «Comprobar». Para quitar una línea, tócala.</p>';
+      mont.querySelectorAll('.pz').forEach(b => b.onclick = () => { puestas.splice(puestas.indexOf(+b.dataset.k), 1); dibujaO(); });
+      disp.querySelectorAll('.pz').forEach(b => b.onclick = () => pon(+b.dataset.k));
+      seguir.disabled = puestas.length < c.piezas.length;
+    };
+    T.tecla = ev => { const libres = mezcla.filter(k => !puestas.includes(k)), n = +ev.key; if (n >= 1 && n <= libres.length) pon(libres[n - 1]); else if (ev.key === 'Backspace' && puestas.length) { ev.preventDefault(); puestas.pop(); dibujaO(); } };
+    seguir.onclick = () => {
+      const bien = puestas.every((k, j) => k === j);
+      mont.querySelectorAll('.pz').forEach((b, j) => { b.disabled = true; b.classList.add(puestas[j] === j ? 'bien' : 'mal'); }); disp.innerHTML = '';
+      termina(bien, bien ? 'Correcto.' : 'En ese orden no funciona.', bien ? '' : solucion(c));
+    };
+    T.puestas = puestas; T.pon = pon; dibujaO();
+  } else if (tipo === 'bug') {
+    const lin = [...m.querySelectorAll('.lin')];
+    const marca = i => {
+      if (!lin[i] || lin[i].disabled) return; const bienL = i === c.mala;
+      lin.forEach((x, k) => { x.disabled = true; if (k === c.mala) x.classList.add('bien'); else if (k === i) x.classList.add('mal'); });
+      $m('.paso2').textContent = `${bienL ? 'Esa es.' : `No: era la línea ${c.mala + 1}.`} ¿Cómo queda la línea ${c.mala + 1}?`; $m('.paso2').scrollIntoView({ block: 'nearest' });
+      opciones($m('.ops'), baraja([c.ok, ...c.no]), 1, bienF => termina(bienL && bienF, bienL && bienF ? 'Correcto.' : bienF ? 'El arreglo es ese, pero la línea no era la que tocaste.' : bienL ? 'La línea es esa, pero el arreglo no.' : 'No es esa.'));
+    };
+    lin.forEach((x, i) => x.onclick = () => marca(i)); T.tecla = ev => { const n = +ev.key; if (n >= 1 && n <= lin.length) marca(n - 1); }; T.marca = marca;
+  } else opciones($m('.ops'), baraja([c.ok, ...c.no]), c.cod, bien => termina(bien, bien ? 'Correcto.' : 'No es esa.'));
+}
+function finTaller() {
+  const T = TL; TL = null;
+  const unicas = [...new Set(T.cola)], primera = c => T.hechas[T.cola.indexOf(c)].bien, ok = unicas.filter(primera).length, n = unicas.length;
+  S.talleres.push({ b: T.b, fin: Date.now(), seg: Math.round((Date.now() - T.ini) / 1000), ok, n, r: T.hechas.map(h => [h.c.id, h.bien ? 1 : 0]) }); S.talleres = S.talleres.slice(-100);
+  if (T.b >= 0) { const r = S.tb[T.b] ??= { veces: 0, mejor: 0 }; r.veces++; r.mejor = Math.max(r.mejor, ok); r.n = n; } else S.ruta.repaso = Date.now();
+  guarda(); son(520, .5, 'sine', .08, 1040); resumenTaller(T.b, ok, n, unicas.filter(c => !primera(c)));
+}
+function resumenTaller(b, ok, n, fallos) {
+  const sig = siguiente(), corto = s => s.m != null ? `Misión ${s.m + 1}` : s.b != null ? `Taller ${s.b + 1}` : s.d ? 'Descanso' : 'Repaso final';
+  const lista = fallos.length ? `<h3>Para repasar</h3><div class="falladas">${fallos.map(c => `<div><b>${fmt(c.q)}</b>${c.code ? `<pre>${pinta(c, c.code)}</pre>` : '<br>'}${solucion(c)}${fmt(c.why)}</div>`).join('')}</div>` : '<p>Todas a la primera.</p>';
+  const m = hoja(`<div class="cab" style="--c:var(--verde)"><span>${b < 0 ? 'Repaso de lo fallado' : `Taller ${b + 1} · ${BANCOS[b].ep}`}</span><span>${b < 0 ? 'Terminado' : '<span class="sello claro">Sellado</span>'}</span></div>
+    <div class="cuerpo"><h2>${b < 0 ? 'Repaso terminado' : 'Banco sellado'}</h2><p><span class="nota">${ok} de ${n}</span> a la primera.${b === 1 && !S.ruta.descanso ? ' Ahora toca descansar 10 minutos.' : ''}${b < 0 ? ' Ya puedes descargar tu informe.' : ''}</p>${lista}</div>
+    <div class="final"><button class="boton otro" id="salir">Menú</button><button class="boton ${b < 0 ? '' : 'otro'}" id="informe">Descargar informe</button>${sig && b >= 0 ? `<button class="boton" id="sig">${sig.d ? 'Empezar el descanso' : 'Siguiente: ' + corto(sig)}</button>` : ''}</div>`);
+  m.querySelector('#salir').onclick = menu; alCerrar = menu;
+  m.querySelector('#informe').onclick = () => informe(() => resumenTaller(b, ok, n, fallos));
+  if (m.querySelector('#sig')) m.querySelector('#sig').onclick = () => abrePaso(sig);
+  (m.querySelector('#sig') || m.querySelector('#informe')).focus({ preventScroll: true });
+}
+function descanso() {
+  const fin = Date.now() + 10 * 60e3;
+  const h = hoja(`<div class="cab" style="--c:#3f6a80"><span>Descanso</span><span>10 minutos</span></div><div class="cuerpo centro"><img class="grande" src="${IMG.descanso}" alt=""><p class="reloj" id="reloj">10:00</p><p>Levántate, bebe agua y mira algo lejano: no hace falta pantalla. Después, sigue con la ruta.</p></div>
+    <div class="final"><button class="boton otro" id="salir">Volver al menú</button><button class="boton" id="seguir">Ya he descansado</button></div>`, 'corto');
+  const iv = setInterval(() => { const r = $('#reloj'); if (!r) return clearInterval(iv); const x = Math.max(0, Math.ceil((fin - Date.now()) / 1000)); r.textContent = x ? mmss(x) : '¡Listo!'; }, 1000);
+  h.querySelector('#salir').onclick = menu; alCerrar = menu;
+  h.querySelector('#seguir').onclick = () => { S.ruta.descanso = Date.now(); guarda(); menu(); }; h.querySelector('#seguir').focus({ preventScroll: true });
+}
+function repasoFinal() {
+  const mal = [...PREGUNTAS, ...TARJETAS].filter(x => S.q[x.id] && !S.q[x.id].ult).sort((a, b) => EPI[a.t] - EPI[b.t]), l = mal.length ? mal.slice(0, 12) : baraja(PREGUNTAS).slice(0, 8);
+  const txt = mal.length ? `Te esperan ${l.length === 1 ? 'una pregunta que fallaste' : `${l.length} preguntas que fallaste`} la última vez que salieron, en las misiones o en el taller.${mal.length > l.length ? ` Tienes ${mal.length} en total: el resto, en otro repaso.` : ''}` : 'No tienes nada fallado. Te propongo 8 preguntas al azar de los tres episodios.';
+  const h = hoja(`<div class="cab" style="--c:var(--azul)"><span>Repaso de lo fallado</span><span>sin reloj</span></div><div class="cuerpo"><h2>Repaso final</h2><p>${txt} Si vuelves a fallar alguna, saldrá otra vez al final. Al terminar, descarga tu informe.</p></div>
+    <div class="final"><button class="boton otro" id="salir">Volver</button><button class="boton" id="seguir">Empezar</button></div>`, 'corto');
+  h.querySelector('#salir').onclick = cierra; alCerrar = cierra; h.querySelector('#seguir').onclick = () => taller(-1, l); h.querySelector('#seguir').focus({ preventScroll: true });
+}
+function menu() {
+  G = null; cierra(); $('#juego').hidden = true; $('#menu').hidden = false;
+  TL = null; const sig = siguiente(), dura = s => `<small>${s.d ? '' : '≈ '}${s.min} min</small>`;
+  $('#misiones').innerHTML = RUTA.map((s, j) => {
+    const h = hecho(s), cls = `paso${h ? ' hecho' : ''}${s === sig ? ' sig' : ''}`, num = `<i class="num" aria-label="Paso ${j + 1}${h ? ', hecho' : ''}">${h ? '✓' : j + 1}</i>`;
+    if (s.m != null) { const m = MISIONES[s.m], e = S.e[s.m] || 0; return `<button class="${cls} mision" data-i="${s.m}">${num}<img src="${IMG[m.img]}" alt=""><span><em class="ep">${m.ep}</em><b>${m.n}</b><small>${esc(m.de)}</small></span><span class="lado"><span class="estrellas" aria-label="${e} de 3 estrellas">${'★'.repeat(e)}<i>${'★'.repeat(3 - e)}</i></span>${dura(s)}</span></button>`; }
+    if (s.b != null) { const B = BANCOS[s.b], r = S.tb[s.b]; return `<button class="${cls} banco" data-b="${s.b}">${num}<img src="${IMG.taller}" alt=""><span><em class="ep">${B.ep}</em><b>Taller: ${esc(B.n)}</b><small>Sin reloj · ${TARJETAS.filter(c => c.b === s.b).length} tarjetas de código</small></span><span class="lado">${r ? `<span class="sello">Sellado</span><small>${r.mejor}/${r.n} a la primera</small>` : dura(s)}</span></button>`; }
+    if (s.d) return `<button class="${cls} descanso">${num}<img src="${IMG.descanso}" alt=""><span><b>Descanso</b><small>Levántate, bebe agua y mira lejos de la pantalla</small></span><span class="lado">${dura(s)}</span></button>`;
+    return `<button class="${cls} repasof">${num}<img src="${IMG.repaso}" alt=""><span><b>Repaso de lo fallado</b><small>Lo que fallaste en las misiones y el taller. Después, tu informe</small></span><span class="lado">${dura(s)}</span></button>`;
+  }).join('');
+  $('#misiones').querySelectorAll('button').forEach((b, j) => b.onclick = () => abrePaso(RUTA[j]));
+  $('#rutan').textContent = `${RUTA.filter(hecho).length} de ${RUTA.length} pasos · unas 2 horas, con un descanso`;
+  const n = PREGUNTAS.filter(alDia).length;
+  $('#resumen').textContent = n ? `${n} de ${PREGUNTAS.length} preguntas acertadas la última vez que salieron.` : `${PREGUNTAS.length} preguntas de los episodios 1, 2 y 3. Las que falles saldrán más.`;
+  $('#temas').innerHTML = Object.entries(TEMAS).map(([k, t]) => { const l = PREGUNTAS.filter(p => p.t === k), a = l.filter(alDia).length; return `<div class="tema"><span><em class="ep">Ep. ${EPI[k]}</em>${esc(t)}</span><b>${a}/${l.length}</b><i style="--p:${100 * a / l.length}%"></i></div>`; }).join('');
+  $('#bborrar').textContent = 'Borrar progreso';
+  if (sig && $('#misiones .sig')) $('#misiones .sig').scrollIntoView({ block: 'nearest' });
+}
+$('#bguia').onclick = guia; $('#binforme').onclick = () => informe();
+$('#bborrar').onclick = e => { if (e.target.textContent === '¿Seguro? Pulsa otra vez') { S = { q: {}, e: {}, son: S.son, guia: {}, partidas: [], alumno: S.alumno, tb: {}, talleres: [], ruta: {} }; guarda(); menu(); } else { e.target.textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => { e.target.textContent = 'Borrar progreso'; }, 4000); } };
+
+/* ---------------------------------------------------------------- mandos */
+function empieza(i) {
+  TL = null; G = nuevaPartida(i); alCerrar = null; fondo(false); $('#modal').hidden = true; $('#modal').innerHTML = ''; $('#menu').hidden = true; $('#juego').hidden = false;
+  $('#cartas').innerHTML = G.m.piezas.map((k, n) => `<button class="carta" data-k="${k}" title="${esc(PIEZAS[k].juego.replace(/`/g, ''))}"><img src="${IMG[k]}" alt=""><kbd>${n + 1}</kbd><em>${PIEZAS[k].coste}</em><b>${esc(PIEZAS[k].n)}</b><u></u></button>`).join('');
+  $('#cartas').querySelectorAll('button').forEach(b => b.onclick = () => selecciona(b.dataset.k));
+  avisa(''); ajusta(); pintaHud(1); $('#lienzo').focus({ preventScroll: true });
+}
+function selecciona(k) {
+  if (!G || G.estado !== 'juego' || !G.m.piezas.includes(k)) return; G.sel = G.sel === k ? null : k; pintaHud(1); $('#lienzo').focus({ preventScroll: true });
+  if (G.sel && G.paq < PIEZAS[k].coste) avisa(`<b>${esc(PIEZAS[k].n)}</b> cuesta ${PIEZAS[k].coste} paquetes y tienes ${G.paq}.`, null, 2.5);
+}
+let antes = '';
+function pintaHud(fuerza) {
+  const g = G, f = [g.paq, g.sel, g.rev.hay, g.rev.n, g.vel, S.son, ...g.m.piezas.map(k => Math.ceil((g.cd[k] || 0) / PIEZAS[k].cd * 20))].join(); if (f === antes && !fuerza) return; antes = f;
+  $('#npaq').textContent = g.paq;
+  for (const b of $('#cartas').children) { const k = b.dataset.k, P = PIEZAS[k]; b.classList.toggle('sel', g.sel === k); b.classList.toggle('cara', g.paq < P.coste); b.style.setProperty('--cd', Math.max(0, (g.cd[k] || 0) / P.cd * 100) + '%'); }
+  const r = $('#rev'), quedan = REVISIONES - g.rev.n + g.rev.hay; r.classList.toggle('hay', g.rev.hay > 0); r.disabled = !g.rev.hay;
+  r.innerHTML = g.rev.hay ? `Revisar código<small>+${PREMIO} paquetes si aciertas</small>` : quedan ? `Siguiente revisión<small>quedan ${quedan}</small>` : `Código revisado<small>aguanta la oleada</small>`;
+  $('#bvel').textContent = '×' + g.vel; $('#bvel').title = 'Velocidad'; $('#bson').textContent = S.son ? 'Con sonido' : 'Sin sonido';
+}
+$('#rev').onclick = () => abreRevision(); $('#bpausa').onclick = pausa;
+$('#bvel').onclick = () => { G.vel = G.vel === 1 ? 2 : 1; pintaHud(1); $('#lienzo').focus({ preventScroll: true }); };
+$('#bson').onclick = () => { S.son = S.son ? 0 : 1; guarda(); son(660); pintaHud(1); $('#lienzo').focus({ preventScroll: true }); };
+const cv = $('#lienzo'), cc = cv.getContext('2d'); let esca = 1;
+function ajusta() { const b = $('#escena').getBoundingClientRect(), k = Math.min(b.width / W, b.height / H), d = Math.min(2, devicePixelRatio || 1); if (!k) return; cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.width = Math.round(W * k * d); cv.height = Math.round(H * k * d); esca = cv.width / W; const a = $('#aviso').style; a.setProperty('--k', k); a.setProperty('--av', b.height / 2 + H * k / 2 - 76 * k + 'px'); }
+addEventListener('resize', ajusta); new ResizeObserver(ajusta).observe($('#escena'));
+const donde = ev => { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height }; };
+const casilla = p => { const c = Math.floor((p.x - BX) / CW), f = Math.floor((p.y - BY) / CH); return c >= 0 && c < COLS && f >= 0 && f < FILAS ? { c, f } : null; };
+cv.onpointermove = ev => { if (!G) return; const p = donde(ev), q = casilla(p); if (q) { G.cur.c = q.c; G.cur.f = q.f; } G.cur.ver = !!q; recoge(p); };
+cv.onpointerleave = () => { if (G) G.cur.ver = 0; };
+function recoge(p) { if (G.estado !== 'juego') return; let n = 0; for (const o of G.o) if (!o.ya && Math.hypot(o.x - p.x, o.y - 18 - p.y) < 40) { o.ya = 1; coge(o); n++; } return n; }
+cv.oncontextmenu = ev => { ev.preventDefault(); if (G) { G.sel = null; pintaHud(1); } };   // botón derecho: soltar la pieza
+cv.onpointerdown = ev => { if (!G || G.estado !== 'juego' || ev.button) return; const p = donde(ev), q = casilla(p), n = recoge(p); if (!G.sel) { if (!n && q && !en(q.c, q.f)) avisa('Elige primero una pieza de arriba.', null, 2); return; } if (q && pon(G.sel, q.c, q.f)) G.sel = null; pintaHud(1); };
+addEventListener('keydown', ev => {
+  const hojaAbierta = !$('#modal').hidden, k = ev.key;
+  if (hojaAbierta) { if (k === 'Escape' && alCerrar) alCerrar(); else if (G?.pulsa && '1234'.includes(k) && $('#modal .op')) G.pulsa(+k - 1); else if (TL?.tecla && TL.papel === $('#modal .papel') && !ev.ctrlKey && !ev.altKey && !ev.metaKey && !ev.target.closest?.('input')) TL.tecla(ev); return; }
+  if (!G || G.estado !== 'juego' || ev.ctrlKey || ev.altKey || ev.metaKey || (ev.repeat && !k.startsWith('Arrow'))) return;
+  const n = +k; if (n >= 1 && n <= G.m.piezas.length) return selecciona(G.m.piezas[n - 1]);
+  if (k === 'Escape' && G.sel) { G.sel = null; return pintaHud(1); }
+  if (k === 'r' || k === 'R') return abreRevision(); if (k === 'p' || k === 'P' || k === 'Escape') return pausa();
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+  if (d) { G.cur.c = Math.min(COLS - 1, Math.max(0, G.cur.c + d[0])); G.cur.f = Math.min(FILAS - 1, Math.max(0, G.cur.f + d[1])); G.cur.ver = 1; ev.preventDefault(); recoge({ x: cx(G.cur.c), y: suelo(G.cur.f) - 40 }); }
+  else if ((k === 'Enter' || k === ' ') && document.activeElement === cv) { ev.preventDefault(); if (G.sel && pon(G.sel, G.cur.c, G.cur.f)) G.sel = null; pintaHud(1); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && !window.DC_PRUEBA) pausa(); });
+
+/* ---------------------------------------------------------------- dibujo */
+/* ---------------------------------------------------------------- dibujos 2D (todo por código, sin imágenes)
+   Origen (0, 0) = punto del suelo bajo la figura; y negativo hacia arriba. t = segundos de juego. */
+const OUT = '#1f1a2e', TAU = Math.PI * 2, PER = 4, W0 = TAU / PER;   // las piezas se mueven en ciclos de PER segundos
+/* Caché de fotogramas: dibujar vectores cuesta y copiar una imagen casi nada. Cada fotograma de la animación se dibuja una vez
+   a la resolución del canvas (RES, que pone el juego) y después se copia. */
+const CACHE = new Map(); let RES = 1, cacheRes = 0;
+function deCache(c, clave, k, x0, y0, w, h, pinta) {
+  if (k !== cacheRes) { CACHE.clear(); cacheRes = k; }
+  let cv = CACHE.get(clave);
+  if (!cv) {
+    if (CACHE.size > 700) CACHE.clear();
+    cv = document.createElement('canvas'); cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k);
+    const g = cv.getContext('2d'); g.scale(k, k); g.translate(-x0, -y0); pinta(g); CACHE.set(clave, cv);
+  }
+  c.drawImage(cv, x0, y0, cv.width / k, cv.height / k);
+}
+function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function rellena(c, f, lw = 3) { c.fillStyle = f; c.fill(); if (lw) { c.lineWidth = lw; c.strokeStyle = OUT; c.stroke(); } }
+function circ(c, x, y, r, f, lw) { c.beginPath(); c.arc(x, y, r, 0, TAU); if (f) rellena(c, f, lw); }
+function elip(c, x, y, rx, ry, rot, f, lw) { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); if (f) rellena(c, f, lw); }
+function deg(c, y0, y1, a, b) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+function bola(c, x, y, r, a, b) { const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+function trazo(c, w, col, w2) { c.lineCap = c.lineJoin = 'round'; c.lineWidth = w; c.strokeStyle = OUT; c.stroke(); c.lineWidth = w2 ?? w - 4; c.strokeStyle = col; c.stroke(); }
+const parpadeo = (t, s) => (t + s * 1.37) % 4.2 < .13;
+function ojos(c, x, y, r, o = {}) {
+  const sp = o.sp ?? r * 2.3;
+  for (const s of [-1, 1]) {
+    const ex = x + s * sp / 2;
+    if (o.x) { c.lineWidth = 3; c.strokeStyle = OUT; c.beginPath(); c.moveTo(ex - r * .7, y - r * .7); c.lineTo(ex + r * .7, y + r * .7); c.moveTo(ex + r * .7, y - r * .7); c.lineTo(ex - r * .7, y + r * .7); c.stroke(); continue; }
+    c.beginPath(); c.ellipse(ex, y, r, o.cierra ? r * .18 : r * 1.12, 0, 0, TAU); c.fillStyle = o.blanco || '#fff'; c.fill(); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
+    if (!o.cierra) {
+      const px = ex + (o.lx || 0) * r * .42, py = y + (o.ly || 0) * r * .42;
+      c.fillStyle = o.pupila || OUT; c.beginPath(); c.arc(px, py, r * .55, 0, TAU); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(px - r * .2, py - r * .25, r * .18, 0, TAU); c.fill();
+      if (o.sueno) { c.save(); c.beginPath(); c.ellipse(ex, y, r, r * 1.12, 0, 0, TAU); c.clip(); c.fillStyle = o.parpado || '#cbb8ff'; c.fillRect(ex - r - 1, y - r * 1.2, r * 2 + 2, r * 1.15); c.restore(); c.beginPath(); c.moveTo(ex - r, y - r * .05); c.lineTo(ex + r, y - r * .05); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke(); }
+    }
+    c.lineWidth = Math.max(2.5, r * .42); c.strokeStyle = OUT; c.beginPath();
+    if (o.enfado) { c.moveTo(ex + s * r * 1.15, y - r * 1.65); c.lineTo(ex - s * r * .55, y - r * .95); c.stroke(); }
+    else if (o.miedo) { c.moveTo(ex + s * r, y - r * 1.05); c.lineTo(ex - s * r * .7, y - r * 1.65); c.stroke(); }
+  }
+}
+function boca(c, x, y, w, tipo) {
+  c.strokeStyle = OUT; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath();
+  if (tipo === 'feliz') { c.arc(x, y - w * .3, w * .5, .2 * Math.PI, .8 * Math.PI); c.stroke(); }
+  else if (tipo === 'triste') { c.arc(x, y + w * .45, w * .45, 1.2 * Math.PI, 1.8 * Math.PI); c.stroke(); }
+  else if (tipo === 'o') { c.ellipse(x, y, w * .3, w * .36, 0, 0, TAU); c.fillStyle = '#5a1020'; c.fill(); c.stroke(); }
+  else if (tipo === 'dientes') { rr(c, x - w / 2, y - w * .2, w, w * .4, 3); c.fillStyle = '#fff'; c.fill(); c.stroke(); c.beginPath(); for (let i = 1; i < 4; i++) { c.moveTo(x - w / 2 + i * w / 4, y - w * .2); c.lineTo(x - w / 2 + i * w / 4, y + w * .2); } c.moveTo(x - w / 2, y); c.lineTo(x + w / 2, y); c.lineWidth = 1.5; c.stroke(); }
+  else { c.moveTo(x - w / 2, y); c.lineTo(x + w / 2, y); c.stroke(); }
+}
+function letra(c, txt, x, y, px, col = '#fff', borde = OUT) {
+  c.font = `700 ${px}px Consolas,'Cascadia Mono',monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  if (borde) { c.lineJoin = 'round'; c.lineWidth = px * .32; c.strokeStyle = borde; c.strokeText(txt, x, y); }
+  c.fillStyle = col; c.fillText(txt, x, y);
+}
+function grieta(c, pts) { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.lineWidth = 2.5; c.strokeStyle = OUT; c.lineJoin = 'round'; c.stroke(); }
+function estrella(c, x, y, r, col) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); rellena(c, col, 2); }
+const sombraEn = (c, rx) => { elip(c, 0, -1, rx, rx * .22, 0); c.fillStyle = 'rgba(0,0,0,.22)'; c.fill(); };
+
+/* ---------------- piezas: cada una dibuja el concepto de TypeScript que representa */
+function pies(c, xs, col) { for (const x of xs) { rr(c, x - 9, -9, 18, 9, 4); rellena(c, col, 2.5); } }
+function placa(c, txt, x, y, w, col = '#ffe066') { rr(c, x - w / 2, y - 8, w, 16, 4); rellena(c, OUT, 0); letra(c, txt, x, y + .5, 11, col, null); }
+function cajaNpm(c, w, h) {   // un paquete de npm
+  rr(c, -w / 2, -h / 2, w, h, 4); rellena(c, deg(c, -h / 2, h / 2, '#ff7a6b', '#c0262d'), 2.5);
+  c.fillStyle = 'rgba(255,255,255,.9)'; rr(c, -w * .4, -h * .2, w * .8, h * .4, 2); c.fill(); letra(c, 'npm', 0, .5, h * .34, '#c0262d', null);
+  c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(-w / 2 + 3, -h / 2 + 3, 4, h - 6);
+}
+const NOMBRE_PIEZA = { npm: 'npm', igual: '===', const: 'const', check: 'check', map: 'map', filter: 'filter', spread: '{...x}', await: 'await' };
+function pieza(c, k, t, u = {}) {
+  const s = u.id || 1, bl = u.bl ?? parpadeo(t, s), act = u.act > 0 ? u.act : 0, b = Math.sin(t * W0 * 2 + s);   // b: respiración
+  c.save();
+  if (u.nace > 0) { const q = 1 - u.nace / .3; c.scale(.55 + .45 * q + Math.sin(q * Math.PI) * .18, .55 + .45 * q - Math.sin(q * Math.PI) * .08); }
+  if (u.golpe > 0) c.translate(Math.sin(t * 70) * 1.6, 0);
+  sombraEn(c, 38);
+  switch (k) {
+    case 'npm': {   // npm install: una caja de reparto que saca paquetes
+      const p = act ? Math.sin(Math.min(1, act / .4) * Math.PI) : 0;
+      pies(c, [-16, 16], '#7a1d22');
+      c.save(); c.scale(1 + b * .015, 1 - b * .02 - p * .05);
+      if (p > .05) { c.save(); c.translate(0, -60 - p * 34); c.rotate(Math.sin(p * 3) * .15); cajaNpm(c, 24, 20); c.restore(); }
+      rr(c, -30, -66, 60, 58, 7); rellena(c, deg(c, -66, -8, '#ff7a6b', '#c0262d'));
+      c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(-26, -62, 6, 50);
+      const ab = .3 + p * 1.1 + Math.sin(t * W0 * 2 + s) * .06;
+      for (const d of [-1, 1]) { c.save(); c.translate(d * 29, -66); c.rotate(d * ab); c.beginPath(); c.moveTo(0, 0); c.lineTo(-d * 27, 0); c.lineTo(-d * 25, -6); c.lineTo(0, -6); c.closePath(); rellena(c, '#e8434a', 2.5); c.restore(); }
+      ojos(c, 0, -49, 5.5, { sp: 20, cierra: bl }); boca(c, 0, -38, 10, p ? 'o' : 'feliz');
+      placa(c, 'npm', 0, -20, 36, '#ff8a80');
+      c.restore(); break;
+    }
+    case 'igual': {   // ===: un cañón que dispara comparaciones estrictas
+      const r = act ? Math.min(1, act / .18) : 0;
+      rr(c, -32, -18, 60, 13, 6); rellena(c, deg(c, -18, -5, '#8a94a6', '#4d566a'));
+      for (const x of [-20, 16]) circ(c, x, -6, 6, '#2b2233', 2.5);
+      c.save(); c.translate(-r * 5, 0); c.scale(1, 1 - b * .015);
+      rr(c, 10, -66, 40 - r * 6, 24, 7); rellena(c, deg(c, -66, -42, '#4f9bf5', '#1d4fa0'));
+      c.fillStyle = '#173f80'; c.fillRect(24, -66, 5, 24); c.fillRect(36 - r * 3, -66, 5, 24);
+      elip(c, 50 - r * 6, -54, 6, 14, 0, '#173f80', 3); elip(c, 50 - r * 6, -54, 2.5, 8, 0, '#0b1a3a', 0);
+      if (r > .4) estrella(c, 60 - r * 6, -54, 11 * r, '#ffe066');
+      rr(c, -28, -80, 46, 62, 13); rellena(c, deg(c, -80, -18, '#9fd6ff', '#2a6fd0'));
+      c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(-23, -74, 5, 46);
+      rr(c, -9, -90, 8, 11, 3); rellena(c, '#8a94a6', 2); circ(c, -5, -92, 4, '#e8434a', 2);
+      ojos(c, -2, -62, 5.5, { sp: 18, cierra: bl, lx: 1 }); boca(c, 0, -49, 9, r ? 'o' : '');
+      placa(c, '===', -5, -31, 38, '#ffe066');
+      c.restore(); break;
+    }
+    case 'const': {   // const: una caja fuerte con candado, no se puede reasignar
+      const v = u.r ?? 1;
+      c.save(); c.scale(1 + b * .01, 1 - b * .012);
+      rr(c, -36, -98, 72, 92, 12); rellena(c, deg(c, -98, -6, '#dfe6ef', '#7d8aa0'));
+      rr(c, -29, -91, 58, 78, 8); c.lineWidth = 2; c.strokeStyle = 'rgba(31,26,46,.3)'; c.stroke();
+      c.fillStyle = '#5d6b82'; for (const x of [-29, 29]) for (const y of [-91, -13]) { circ(c, x, y, 2.8); c.fill(); }
+      ojos(c, 0, -78, 6, { sp: 22, cierra: bl, lx: -1, miedo: v < .5 }); boca(c, 0, -65, 12, v < .4 ? 'triste' : '');
+      c.beginPath(); c.arc(0, -52, 10, Math.PI, 0); trazo(c, 7, '#c9ced8', 3.5);
+      rr(c, -16, -54, 32, 25, 5); rellena(c, deg(c, -54, -29, '#ffd84d', '#d99a00'), 2.5);
+      c.fillStyle = OUT; circ(c, 0, -44, 3.5); c.fill(); c.fillRect(-1.5, -43, 3, 7);
+      placa(c, 'const', 0, -17, 46, '#ffffff');
+      if (v < .7) grieta(c, [[26, -98], [16, -84], [26, -72], [17, -60]]);
+      if (v < .4) { grieta(c, [[-36, -40], [-24, -48], [-30, -62]]); grieta(c, [[36, -30], [24, -22], [30, -10]]); }
+      c.restore(); break;
+    }
+    case 'check': {   // npm run check: una tablilla que revisa con la lupa
+      const m = Math.sin(t * W0 * 2 + s) * 5;
+      pies(c, [-12, 12], '#5a3a1e');
+      c.save(); c.rotate(Math.sin(t * W0 + s) * .03);
+      rr(c, -26, -88, 52, 78, 6); rellena(c, deg(c, -88, -10, '#c58a4e', '#8a5a2b'));
+      rr(c, -20, -80, 40, 64, 3); rellena(c, '#fffdf4', 2);
+      rr(c, -10, -94, 20, 11, 3); rellena(c, '#c9ced8', 2.5);
+      ojos(c, 0, -66, 5.5, { sp: 18, cierra: bl, lx: .7 }); boca(c, 0, -55, 9, 'feliz');
+      for (const y of [-44, -35]) { c.beginPath(); c.moveTo(-15, y); c.lineTo(-12, y + 3); c.lineTo(-7, y - 3); c.lineWidth = 2.5; c.strokeStyle = '#2f9e55'; c.lineCap = 'round'; c.stroke(); c.fillStyle = '#b9c1da'; c.fillRect(-3, y - 1.5, 17, 3); }
+      letra(c, 'check', 0, -24, 10, '#1f7a3a', null);
+      c.beginPath(); c.moveTo(24, -50); c.lineTo(32, -60 + m); trazo(c, 6, '#8a5a2b', 3);
+      c.beginPath(); c.moveTo(31, -58 + m); c.lineTo(36, -64 + m); trazo(c, 7, '#5d6b82', 3.5);
+      circ(c, 42, -72 + m, 12, '#5d6b82', 3); circ(c, 42, -72 + m, 8.5, 'rgba(205,240,255,.95)', 2);
+      c.beginPath(); c.arc(42, -72 + m, 5.5, -2.6, -1.6); c.lineWidth = 2.5; c.strokeStyle = '#fff'; c.stroke();
+      c.restore(); break;
+    }
+    case 'map': {   // map: una máquina que transforma cada elemento, x → f(x)
+      const p = act ? Math.sin(Math.min(1, act / .5) * Math.PI) : 0;
+      pies(c, [-18, 14], '#7a2e00');
+      c.save(); c.scale(1 + p * .04, 1 - b * .015 - p * .03);
+      c.save(); c.translate(-6, -80); c.rotate(t * W0 / 2);
+      for (let i = 0; i < 8; i++) { c.save(); c.rotate(i * TAU / 8); rr(c, -3.5, -17, 7, 8, 1.5); rellena(c, '#9aa3b5', 2); c.restore(); }
+      circ(c, 0, 0, 11.5, '#9aa3b5', 2.5); circ(c, 0, 0, 4, OUT, 0);
+      c.restore();
+      c.beginPath(); c.moveTo(22, -60); c.lineTo(46 + p * 6, -70 - p * 6); c.lineTo(46 + p * 6, -26 + p * 6); c.lineTo(22, -36); c.closePath(); rellena(c, deg(c, -70, -26, '#ffd27a', '#e07b10'));
+      elip(c, 46 + p * 6, -48, 5 + p * 2, 22 + p * 6, 0, '#7a2e00', 2.5);
+      rr(c, -32, -76, 56, 64, 9); rellena(c, deg(c, -76, -12, '#ffc46b', '#e8650c'));
+      c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(-28, -72, 5, 54);
+      ojos(c, -4, -63, 5, { sp: 17, cierra: bl, lx: 1 }); boca(c, -4, -53, 7, p ? 'o' : 'feliz');
+      rr(c, -27, -47, 46, 19, 4); rellena(c, OUT, 2); letra(c, 'x→f(x)', -4, -37, 10, '#7df0a0', null);
+      placa(c, 'map', -4, -18, 34, '#ffd27a');
+      c.restore(); break;
+    }
+    case 'filter': {   // filter: un embudo que solo deja pasar lo que cumple la condición (un solo uso)
+      const q = u.reloj != null ? Math.max(0, 1 - u.reloj / .55) : 0, sc = 1 + q * .25;
+      c.save(); c.translate(q ? Math.sin(t * 80) * q * 2.5 : 0, 0); c.scale(sc, sc);
+      rr(c, -14, -12, 28, 10, 4); rellena(c, '#2f7a40', 2.5);
+      rr(c, -7, -42, 14, 32, 3); rellena(c, deg(c, -42, -10, '#8be07a', '#3d8b4f'), 2.5);
+      elip(c, 0, -84, 36, 9, 0, '#1f5a2f', 3);
+      for (const [x, col] of [[-18, '#e8434a'], [-2, '#ffd24d'], [14, '#4fa8ff']]) { rr(c, x - 7, -97 + Math.sin(t * W0 * 2 + x) * 2.5, 14, 13, 3); rellena(c, col, 2); }
+      c.beginPath(); c.moveTo(-36, -84); c.lineTo(36, -84); c.lineTo(8, -42); c.lineTo(-8, -42); c.closePath(); rellena(c, deg(c, -84, -42, '#c4f5b0', '#3fae5a'));
+      c.beginPath(); c.ellipse(0, -84, 36, 9, 0, 0, Math.PI); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+      if (q > .2) for (let i = 0; i < 6; i++) { const a = t * 9 + i * 1.05; circ(c, Math.cos(a) * 22, -100 + Math.sin(a) * 6, 2.5, i % 2 ? '#ffd84d' : '#ff7a3a', 0); }
+      ojos(c, 0, -69, 5, { sp: 16, enfado: true, cierra: bl }); boca(c, 0, -56, 11, q > .3 ? 'o' : '');
+      placa(c, 'filter', 0, -28, 44, '#c4f5b0');
+      c.restore(); break;
+    }
+    case 'spread': {   // {...x}: un objeto y su copia nueva al lado
+      c.save(); c.translate(0, -4);
+      c.save(); c.globalAlpha = .8; c.setLineDash([5, 4]); rr(c, 2, -70, 40, 40, 9); rellena(c, deg(c, -70, -30, '#fff3b8', '#ffd24d'), 2.5); c.setLineDash([]); c.globalAlpha = 1;
+      ojos(c, 22, -55, 4, { sp: 13, cierra: bl, lx: -1 }); boca(c, 22, -44, 7, 'feliz'); c.restore();
+      rr(c, -42, -66, 40, 40, 9); rellena(c, deg(c, -66, -26, '#9fd6ff', '#2a6fd0'));
+      ojos(c, -22, -51, 4, { sp: 13, cierra: bl, lx: 1 }); boca(c, -22, -40, 7, 'feliz');
+      c.beginPath(); c.moveTo(-18, -76); c.quadraticCurveTo(2, -92, 20, -78); trazo(c, 6, '#ffe066', 3); c.beginPath(); c.moveTo(13, -84); c.lineTo(21, -77); c.lineTo(11, -74); c.lineWidth = 3; c.strokeStyle = '#ffe066'; c.stroke();
+      estrella(c, 40, -76, 6 + Math.sin(t * W0 * 3) * 1.5, '#ffe066');
+      placa(c, '{...x}', 0, -12, 56, '#ffe066');
+      c.restore(); break;
+    }
+    case 'await': {   // await: un reloj que espera a que la promesa termine
+      const luz = (Math.sin(t * W0 * 2 + s) + 1) / 2;
+      rr(c, -32, -14, 64, 12, 4); rellena(c, '#3b2f4a', 2.5);
+      c.save(); c.scale(1 + b * .01, 1 - b * .015);
+      if (luz > .5) { circ(c, 0, -104, 13); c.fillStyle = `rgba(255,230,120,${(luz - .5) * .8})`; c.fill(); }
+      rr(c, -6, -100, 12, 9, 3); rellena(c, '#5a3a8a', 2); circ(c, 0, -104, 6, `rgb(255,${200 + 30 * luz},${80 + 60 * luz})`, 2);
+      rr(c, -28, -92, 56, 80, 12); rellena(c, deg(c, -92, -12, '#c9adff', '#6b3fb5'));
+      c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(-23, -86, 5, 66);
+      circ(c, 0, -68, 18, '#fffdf4', 3);
+      c.fillStyle = OUT; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; circ(c, Math.cos(a) * 14, -68 + Math.sin(a) * 14, i % 3 ? 1 : 1.8); c.fill(); }
+      c.lineCap = 'round'; c.strokeStyle = OUT; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -68); c.lineTo(Math.cos(t * W0 - 1.57) * 12, -68 + Math.sin(t * W0 - 1.57) * 12); c.stroke();
+      c.strokeStyle = '#e2373b'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -68); c.lineTo(Math.cos(-2.6) * 8, -68 + Math.sin(-2.6) * 8); c.stroke(); circ(c, 0, -68, 2.5, OUT, 0);
+      ojos(c, 0, -41, 4.5, { sp: 16, sueno: true, parpado: '#a98ad8' }); boca(c, 0, -33, 7, '');
+      placa(c, 'await', 0, -21, 44, '#e4dbff');
+      c.restore(); break;
+    }
+  }
+  c.restore();
+}
+function piezaC(c, k, t, u) {   // igual que pieza(), pero copiando fotogramas guardados mientras la pieza está en reposo
+  const tt = t + (u.id || 0) * .73, bl = parpadeo(t, u.id || 1);
+  if (u.act > 0 || u.reloj != null) return pieza(c, k, tt, { ...u, id: 1, bl });
+  const n = Math.floor(tt % PER / PER * 24), r = u.r ?? 1, st = k === 'const' ? (r < .4 ? 3 : r < .5 ? 2 : r < .7 ? 1 : 0) : 0;
+  c.save();
+  if (u.nace > 0) { const q = 1 - u.nace / .3; c.scale(.55 + .45 * q + Math.sin(q * Math.PI) * .18, .55 + .45 * q - Math.sin(q * Math.PI) * .08); }
+  if (u.golpe > 0) c.translate(Math.sin(t * 70) * 1.6, 0);
+  deCache(c, `p${k}|${n}|${bl ? 1 : 0}|${st}`, RES, -60, -120, 120, 132, g => pieza(g, k, n * PER / 24, { id: 1, r: [1, .6, .45, .3][st], bl }));
+  c.restore();
+}
+
+/* ---------------- bugs: insectos que vienen hacia producción */
+function patas(c, xs, y, fase, col = '#3b2f4a', largo = 1) {
+  xs.forEach((x, i) => { const p = fase * TAU + i * 2.1, dx = Math.sin(p) * 7 * largo, up = Math.max(0, Math.cos(p)) * 5 * largo; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 6 * largo + dx * .5, y - 7 * largo); c.lineTo(x - 10 * largo + dx, -1 - up); trazo(c, 6.5 * largo, col, 3 * largo); });
+}
+function antenas(c, x, y, fa, col = OUT) {
+  for (const d of [0, 1]) { const w = Math.sin(fa * TAU + d) * 3; c.beginPath(); c.moveTo(x + d * 6, y); c.quadraticCurveTo(x - 8 + d * 8, y - 18, x - 16 + d * 10 + w, y - 22); c.lineWidth = 2.5; c.strokeStyle = col; c.lineCap = 'round'; c.stroke(); circ(c, x - 16 + d * 10 + w, y - 22, 3.2, '#ffd84d', 1.5); }
+}
+function mandibulas(c, x, y, abre, r = 1) {
+  for (const d of [-1, 1]) { c.beginPath(); c.moveTo(x + 2 * r, y + d * 2 * r); c.quadraticCurveTo(x - 10 * r, y + d * (3 + abre * 6) * r, x - 13 * r, y + d * (1 + abre * 3) * r); trazo(c, 5 * r, '#e9e1cf', 2.2 * r); }
+}
+const TAM = { mitad: .7, numero: .78, mutante: 1.22 };
+const CUERPO = { errata: [6, -30, 30, 21], doble: [6, -31, 31, 22], mitad: [6, -31, 31, 22], texto: [6, -26, 28, 18], numero: [6, -30, 28, 19], undefined: [0, -42, 27, 30], mutante: [6, -34, 34, 25], pendiente: [8, -36, 26, 26] };
+// o: f (paso, en vueltas), fa (fase de antenas y adornos), ch (mordisco 0-1), come, bl (parpadeo), v (vida 0-1), q (reloj de <pending>, null si está roto), oculto
+function cuerpoBicho(c, k, o) {
+  const { f, fa, come, bl } = o, chomp = o.ch;
+  sombraEn(c, k === 'undefined' ? 22 : 34);
+  const bob = come ? 0 : -Math.abs(Math.sin(f * Math.PI)) * 2.2;
+  c.translate(0, bob); if (come) c.rotate(-.1);
+  const cara = (x, y, r = 1, col = '#2b2233') => { antenas(c, x - 2, y - 10 * r, fa); mandibulas(c, x - 10 * r, y + 6 * r, chomp, r); circ(c, x, y, 14 * r, col, 3); ojos(c, x - 4 * r, y - 3 * r, 5.5 * r, { sp: 11 * r, enfado: true, lx: -1, cierra: bl }); };
+  switch (k) {
+    case 'errata': {
+      patas(c, [-12, 4, 20], -14, f);
+      elip(c, 6, -30, 30, 21, 0, bola(c, 6, -30, 30, '#ff7b7b', '#b5121b'), 3);
+      c.beginPath(); c.moveTo(-18, -44); c.quadraticCurveTo(8, -56, 34, -38); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
+      c.fillStyle = OUT; for (const [x, y, r] of [[14, -36, 5], [-2, -24, 4], [25, -24, 4], [2, -40, 3.5]]) { circ(c, x, y, r); c.fill(); }
+      cara(-24, -26);
+      c.save(); c.translate(12, -60); c.rotate(.06 + Math.sin(fa * TAU) * .04); rr(c, -22, -9, 44, 17, 3); rellena(c, '#fffdf2', 2); letra(c, 'errata', 0, -1, 10.5, '#2b2233', null);
+      c.beginPath(); for (let i = 0; i <= 8; i++) c.lineTo(-17 + i * 4.2, 6 + (i % 2 ? -2 : 1)); c.lineWidth = 1.5; c.strokeStyle = '#e2373b'; c.stroke(); c.restore();
+      break;
+    }
+    case 'doble': case 'mitad': {
+      patas(c, [-12, 4, 20], -14, f, '#5a4300');
+      elip(c, 6, -31, 31, 22, 0, bola(c, 6, -31, 31, '#ffe680', '#d99a00'), 3);
+      letra(c, k === 'doble' ? '==' : '=', 8, -32, 24, '#5a3a00', '#fff4c2');
+      cara(-25, -27, 1, '#4a3a10');
+      if (k === 'doble') { c.beginPath(); c.moveTo(6, -53); c.lineTo(4, -42); c.lineTo(9, -34); c.lineTo(5, -22); c.lineTo(8, -10); c.setLineDash([3, 3]); c.lineWidth = 2; c.strokeStyle = OUT; c.stroke(); c.setLineDash([]); }
+      break;
+    }
+    case 'texto': {
+      patas(c, [-10, 6, 20], -12, f, '#5b4a33');
+      elip(c, 6, -26, 28, 18, 0, bola(c, 6, -26, 28, '#e9dcbf', '#9c8a66'), 3);
+      cara(-22, -24, .9, '#4b3d2a');
+      const v = o.v; c.save(); c.translate(8, -60); c.rotate(Math.sin(f * TAU) * .05);
+      rr(c, -24, -18, 48, 34, 4); rellena(c, deg(c, -18, 16, '#f2c98a', '#c38b4a'));
+      c.fillStyle = 'rgba(120,70,20,.3)'; c.fillRect(-24, -6, 48, 4);
+      letra(c, '"5"', 0, 0, 17, '#2b2233', '#fff6e0');
+      if (v < .6) grieta(c, [[-18, -18], [-10, -8], [-16, 2]]); if (v < .3) grieta(c, [[20, -18], [12, -4], [20, 8]]);
+      c.restore(); break;
+    }
+    case 'numero': {
+      c.translate(0, -2); c.rotate(-.08);
+      patas(c, [-10, 6, 20], -14, f * 1.6, '#173f80');
+      elip(c, 6, -30, 28, 19, 0, bola(c, 6, -30, 28, '#9fd6ff', '#2b78d0'), 3);
+      letra(c, '5', 8, -30, 24, '#fff', '#173f80');
+      cara(-22, -26, .9, '#173f80');
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3; c.lineCap = 'round'; for (const y of [-40, -28, -16]) { c.beginPath(); c.moveTo(44, y); c.lineTo(58 + (y % 3) * 2, y); c.stroke(); }
+      break;
+    }
+    case 'undefined': {
+      c.translate(0, -8 + Math.sin(fa * TAU) * 6);
+      c.beginPath(); c.moveTo(-27, -16); c.lineTo(-27, -42); c.arc(0, -42, 27, Math.PI, 0); c.lineTo(27, -16);
+      for (let i = 0; i < 4; i++) { const x = 27 - (i + 1) * 13.5; c.quadraticCurveTo(x + 6.7, -6 + Math.sin(fa * TAU * 2 + i) * 4, x, -16); }
+      c.closePath(); rellena(c, bola(c, 0, -46, 34, '#ffffff', '#c9c3e6'));
+      if (o.oculto) { c.setLineDash([5, 5]); c.lineWidth = 2.5; c.strokeStyle = '#ffffff'; c.stroke(); c.setLineDash([]); }
+      antenas(c, -8, -66, fa, '#6d6596');
+      elip(c, -12, -46, 6, 9, 0, OUT, 0); elip(c, 6, -46, 6, 9, 0, OUT, 0); c.fillStyle = '#fff'; circ(c, -14, -50, 2); c.fill(); circ(c, 4, -50, 2); c.fill();
+      boca(c, -3, -28, 12, 'o');
+      letra(c, 'undefined', 0, -4, 9.5, '#4b4370', '#fff');
+      break;
+    }
+    case 'mutante': {
+      patas(c, [-14, 4, 22], -16, f * .8, '#1f5a1f');
+      for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-18 + i * 11, -52 + Math.abs(i - 2) * 3); c.lineTo(-13 + i * 11, -68 + Math.abs(i - 2) * 4); c.lineTo(-8 + i * 11, -52 + Math.abs(i - 2) * 3); c.closePath(); rellena(c, '#2d7a2d', 2.5); }
+      elip(c, 6, -34, 34, 25, 0, bola(c, 6, -34, 34, '#9ff07a', '#2d7a2d'), 3);
+      letra(c, 'push()', 14, -36, 13, '#fff', '#1f5a1f');
+      cara(-27, -30, 1.05, '#1f4a1f');
+      break;
+    }
+    case 'pendiente': {
+      const v = o.q != null, q = o.q ?? 0, ond = Math.sin(f * TAU) * 2;
+      c.beginPath(); c.moveTo(-44, -2); c.quadraticCurveTo(-46, -26, -30, -26); c.lineTo(24, -16 + ond); c.quadraticCurveTo(40, -12, 40, -2); c.closePath(); rellena(c, deg(c, -26, -2, '#e6d5ff', '#a98ad8'));
+      for (const d of [0, 1]) { const w = Math.sin(fa * TAU + d) * 3; c.beginPath(); c.moveTo(-36 + d * 6, -24); c.lineTo(-44 + d * 9 + w, -48); trazo(c, 5, '#c8b0f0', 2.5); circ(c, -44 + d * 9 + w, -50, 6, '#fff', 2); c.fillStyle = OUT; circ(c, -46 + d * 9 + w, -50, 3); c.fill(); }
+      boca(c, -40, -14, 8, come ? 'o' : '');
+      circ(c, 8, -38, 27, v ? bola(c, 8, -38, 27, '#c9a2ff', '#6b3fb5') : bola(c, 8, -38, 27, '#9d8bb8', '#5a4a73'), 3);
+      if (v) {
+        c.save(); c.translate(8, -38); c.beginPath(); c.moveTo(-11, -17); c.lineTo(11, -17); c.lineTo(2, 0); c.lineTo(11, 17); c.lineTo(-11, 17); c.lineTo(-2, 0); c.closePath(); rellena(c, 'rgba(230,245,255,.9)', 2.5);
+        c.fillStyle = '#ffcf4d'; c.beginPath(); c.moveTo(-9 * q, -15 + 13 * (1 - q)); c.lineTo(9 * q, -15 + 13 * (1 - q)); c.lineTo(0, -1); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(-9 * (1 - q) - 1, 15); c.lineTo(9 * (1 - q) + 1, 15); c.lineTo(0, 15 - 13 * (1 - q)); c.closePath(); c.fill();
+        if (Math.floor(fa * 8) % 2) c.fillRect(-.8, 0, 1.6, 12);
+        c.restore();
+      } else { grieta(c, [[-6, -62], [4, -48], [-2, -38], [10, -26]]); grieta(c, [[26, -52], [16, -40]]); }
+      letra(c, '<pending>', 2, -8, 9.5, '#fff', '#4b2d80');
+      break;
+    }
+  }
+}
+function bicho(c, e, t, cache) {   // cache: copiar fotogramas guardados (en la partida); sin cache se dibuja todo (iconos)
+  if (e.k === 'jefe') return jefeDib(c, e, t);
+  const k = e.k, sc = TAM[k] || 1, come = !!e.come, f = (e.paso || 0) * .55, bl = parpadeo(t, e.id || 1);
+  c.save(); c.scale(sc, sc);
+  if (e.lento > 0) { elip(c, 4, -34, 40, 36, 0); c.fillStyle = 'rgba(160,120,255,.22)'; c.fill(); }
+  if (cache) {
+    const wf = Math.floor((f % 1 + 1) % 1 * 8), cf = Math.floor(t * 15 / TAU * 4) % 4, fa = come ? cf / 4 : wf / 8, v = e.r ?? 1;
+    const vs = k === 'texto' ? (v < .3 ? .2 : v < .6 ? .5 : 1) : 1, q = e.esc > 0 ? Math.max(1, Math.round(e.esc / e.emax * 6)) / 6 : null;
+    deCache(c, `b${k}|${wf}|${come ? cf : '-'}|${bl ? 1 : 0}|${vs}|${q}|${e.oculto ? 1 : 0}`, RES * sc, -66, -116, 142, 128, g => cuerpoBicho(g, k, { f: wf / 8, fa, ch: come ? (Math.sin(fa * TAU) + 1) / 2 : .15, come, bl, v: vs, q, oculto: e.oculto }));
+  } else cuerpoBicho(c, k, { f, fa: come ? t * 15 / TAU : f, ch: come ? (Math.sin(t * 15) + 1) / 2 : .15, come, bl, v: e.r ?? 1, q: e.esc > 0 ? e.esc / e.emax : null, oculto: e.oculto });
+  if (e.golpe > 0 && CUERPO[k]) { const [x, y, rx, ry] = CUERPO[k]; elip(c, x, y, rx, ry, 0); c.fillStyle = 'rgba(255,255,255,.5)'; c.fill(); }
+  if (e.cura > 0) for (let i = 0; i < 3; i++) letra(c, '+', -10 + i * 16, -80 - (1 - e.cura) * 26 - i * 4, 16, '#7be08f');
+  c.restore();
+}
+function jefeDib(c, e, t) {   // TypeError: un escarabajo enorme que ocupa dos carriles
+  const f = (e.paso || 0) * .5, roto = e.max && e.vida < e.max * .5, aturdido = e.para > 0, ataca = e.ataca > 0 ? e.ataca : 0, s = e.id || 1;
+  c.save();
+  sombraEn(c, 160);
+  if (aturdido) c.rotate(Math.sin(t * 18) * .02);
+  const bob = aturdido ? 0 : -Math.abs(Math.sin(f * Math.PI)) * 5; c.translate(0, bob);
+  patas(c, [-60, 10, 80], -46, f, '#2b0d10', 2.3);
+  // caparazón
+  elip(c, 14, -128, 126, 88, 0, bola(c, 14, -128, 126, '#ff5a52', '#6e0b10'), 5);
+  c.beginPath(); c.moveTo(-100, -170); c.quadraticCurveTo(20, -238, 138, -150); c.lineWidth = 4; c.strokeStyle = OUT; c.stroke();
+  rr(c, -46, -178, 150, 42, 10); rellena(c, '#1f0b0e', 3); letra(c, 'TypeError', 29, -157, 25, roto && Math.floor(t * 6) % 2 ? '#ffd84d' : '#ff6b6b', null);
+  c.fillStyle = 'rgba(0,0,0,.28)'; for (const [x, y, r] of [[-30, -96, 13], [56, -88, 16], [100, -118, 11], [6, -64, 9]]) { circ(c, x, y, r); c.fill(); }
+  if (roto) { grieta(c, [[-20, -214], [-6, -190], [-24, -178]]); grieta(c, [[92, -200], [80, -182], [96, -170]]); grieta(c, [[120, -110], [104, -96], [116, -80]]); for (let i = 0; i < 3; i++) { const q = (t * .7 + i / 3) % 1; circ(c, 40 + i * 30, -210 - q * 60, 8 + q * 14); c.fillStyle = `rgba(60,50,60,${.45 * (1 - q)})`; c.fill(); } }
+  // cabeza y cuerno
+  c.save(); c.translate(-120, -104); c.rotate(-ataca * .35 + (aturdido ? Math.sin(t * 10) * .1 : 0));
+  c.beginPath(); c.moveTo(-26, -24); c.quadraticCurveTo(-70, -56, -66, -116); c.quadraticCurveTo(-50, -80, -8, -42); c.closePath(); rellena(c, deg(c, -116, -24, '#f2e6c9', '#9c8160'), 4);
+  circ(c, 0, 0, 48, bola(c, 0, 0, 48, '#5a1d22', '#1f0b0e'), 4);
+  mandibulas(c, -36, 22, e.come || ataca ? (Math.sin(t * 15) + 1) / 2 : .2, 2.2);
+  if (aturdido) ojos(c, -10, -10, 11, { sp: 30, x: true });
+  else { ojos(c, -10, -10, 11, { sp: 30, enfado: true, lx: -1, blanco: '#ffe25a', pupila: '#7a0000', cierra: parpadeo(t, s) && !roto }); }
+  c.restore();
+  if (e.golpe > 0) { elip(c, 14, -128, 126, 88, 0); c.fillStyle = 'rgba(255,255,255,.4)'; c.fill(); }
+  if (aturdido) for (let i = 0; i < 5; i++) { const a = t * 4 + i * 1.25; estrella(c, -126 + Math.cos(a) * 62, -186 + Math.sin(a) * 14, 9, '#ffe066'); }
+  c.restore();
+}
+
+/* ---------------- carros Ctrl+Z, paquetes, disparos */
+function carroDib(c, t, activo) {
+  if (!activo && c !== CACHE_NO) return deCache(c, 'carro', RES, -42, -78, 82, 88, g => { CACHE_NO = g; carroDib(g, 0, false); CACHE_NO = null; });
+  sombraEn(c, 36);
+  if (activo) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.lineCap = 'round'; for (const y of [-40, -26, -12]) { c.beginPath(); c.moveTo(-58 - (y % 4) * 3, y); c.lineTo(-40, y); c.stroke(); } }
+  c.beginPath(); c.moveTo(16, -30); c.lineTo(-20, -64); trazo(c, 7, '#8a94a6', 3.5); rr(c, -28, -70, 14, 9, 4); rellena(c, '#2b2233', 2);
+  rr(c, -32, -38, 64, 28, 8); rellena(c, deg(c, -38, -10, '#ff6b5f', '#b5121b'));
+  rr(c, -26, -32, 40, 15, 4); rellena(c, '#fff', 2); letra(c, 'Ctrl+Z', -6, -24.5, 10, '#b5121b', null);
+  rr(c, 18, -46, 12, 10, 3); rellena(c, '#ffd84d', 2);
+  for (const x of [-18, 18]) { circ(c, x, -9, 10, '#2b2233', 3); c.save(); c.translate(x, -9); c.rotate(activo ? t * 25 : 0); c.strokeStyle = '#c9ced8'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.moveTo(0, -6); c.lineTo(0, 6); c.stroke(); c.restore(); }
+  if (activo) for (let i = 0; i < 3; i++) { const q = (t * 3 + i / 3) % 1; circ(c, -38 - q * 30, -30 - q * 14, 5 + q * 8); c.fillStyle = `rgba(230,230,240,${.6 * (1 - q)})`; c.fill(); }
+}
+function paqueteDib(c, t, s = 1) {   // un paquete de npm que se recoge
+  c.save(); c.scale(s, s);
+  c.save(); c.rotate(t * .8); c.fillStyle = 'rgba(255,214,80,.55)'; for (let i = 0; i < 10; i++) { c.rotate(TAU / 10); c.beginPath(); c.moveTo(-5, -18); c.lineTo(0, -38); c.lineTo(5, -18); c.closePath(); c.fill(); } c.restore();
+  circ(c, 0, 0, 27); c.fillStyle = bola(c, 0, 0, 27, 'rgba(255,240,170,.9)', 'rgba(255,200,60,0)'); c.fill();
+  cajaNpm(c, 34, 28); c.fillStyle = 'rgba(255,230,160,.85)'; c.fillRect(-4, -14, 8, 5);
+  c.restore();
+}
+let CACHE_NO = null;
+function guisante(c, x, y) { c.save(); c.translate(x, y); deCache(c, 'g', RES, -34, -13, 47, 26, g => guisanteV(g, 0, 0)); c.restore(); }
+function guisanteV(c, x, y) { for (let i = 1; i <= 3; i++) { circ(c, x - i * 9, y, 7 - i * 1.6); c.fillStyle = `rgba(255,224,102,${.35 - i * .08})`; c.fill(); } circ(c, x, y, 9.5, bola(c, x, y, 9.5, '#fff3a6', '#e0a800'), 2.5); c.fillStyle = OUT; for (const d of [-4.5, -1.1, 2.3]) c.fillRect(x - 5.5, y + d, 11, 2.2); }
+
+/* ---------------- tablero: casa de producción, césped y calle */
+function fondoTablero(k = 2) {
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const c = cv.getContext('2d'); c.scale(cv.width / W, cv.height / H);
+  let sem = 7; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  const BAJO = BY + FILAS * CH;
+  // cielo, seto y valla
+  c.fillStyle = deg(c, 0, BY, '#8fd6ff', '#d9f3ff'); c.fillRect(0, 0, W, BY);
+  for (let x = -10; x < W + 30; x += 30) { circ(c, x, BY - 20 + (x % 60 ? 4 : 0), 24, '#3f9b3a', 2); }
+  for (let x = 6; x < W; x += 38) { rr(c, x, BY - 40, 26, 40, 5); rellena(c, deg(c, BY - 40, BY, '#f4d39b', '#cf9a55'), 2); }
+  c.fillStyle = '#b5793a'; c.fillRect(0, BY - 28, W, 6); c.fillRect(0, BY - 14, W, 6);
+  // césped
+  for (let f = 0; f < FILAS; f++) for (let k2 = 0; k2 < COLS; k2++) {
+    c.fillStyle = (f + k2) % 2 ? '#7fcb4a' : '#8fd654'; c.fillRect(BX + k2 * CW, BY + f * CH, CW, CH);
+    c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(BX + k2 * CW, BY + f * CH, CW, 5);
+  }
+  c.fillStyle = 'rgba(0,0,0,.08)'; for (let f = 1; f < FILAS; f++) c.fillRect(BX, BY + f * CH - 1.5, COLS * CW, 3);
+  for (let i = 0; i < 140; i++) { const x = BX + 8 + az() * (COLS * CW - 16), y = BY + 8 + az() * (FILAS * CH - 16); c.strokeStyle = 'rgba(40,110,30,.45)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3, y - 7); c.moveTo(x + 3, y); c.lineTo(x + 4, y - 8); c.stroke(); }
+  for (let i = 0; i < 26; i++) { const x = BX + 12 + az() * (COLS * CW - 24), y = BY + 12 + az() * (FILAS * CH - 24), col = az() < .5 ? '#fff' : '#ffe066'; for (let p = 0; p < 5; p++) { circ(c, x + Math.cos(p * 1.26) * 3, y + Math.sin(p * 1.26) * 3, 2.2); c.fillStyle = col; c.fill(); } circ(c, x, y, 1.6); c.fillStyle = '#f08c00'; c.fill(); }
+  // abajo: tierra y seto
+  c.fillStyle = deg(c, BAJO, H, '#7a5532', '#5a3c22'); c.fillRect(0, BAJO, W, H - BAJO);
+  for (let x = 0; x < W; x += 26) { circ(c, x + 8, BAJO + 14 + az() * 10, 2.5); c.fillStyle = 'rgba(0,0,0,.2)'; c.fill(); }
+  // producción (izquierda): armarios de servidores
+  c.fillStyle = deg(c, BY, BAJO, '#4a5878', '#2f3a55'); c.fillRect(0, BY - 6, BX, BAJO - BY + 6);
+  for (let f = 0; f < FILAS; f++) {
+    const y = BY + f * CH; rr(c, 8, y + 8, BX - 22, CH - 16, 6); rellena(c, deg(c, y + 8, y + CH - 8, '#6b7894', '#3b4660'), 2.5);
+    for (let j = 0; j < 4; j++) { const yy = y + 15 + j * 24; rr(c, 15, yy, BX - 36, 18, 3); rellena(c, '#1f1a2e', 0); circ(c, 23, yy + 9, 2.6, j % 2 ? '#3ddc84' : '#4fa8ff', 0); circ(c, 31, yy + 9, 2.6, '#3ddc84', 0); c.fillStyle = 'rgba(255,255,255,.18)'; for (let v = 0; v < 4; v++) c.fillRect(42 + v * 9, yy + 5, 5, 8); }
+  }
+  c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(BX - 4, BY - 6, 4, BAJO - BY + 6);
+  // calle (derecha)
+  c.fillStyle = '#b7bac3'; c.fillRect(FIN, BY - 6, W - FIN, BAJO - BY + 6);
+  c.strokeStyle = 'rgba(0,0,0,.16)'; c.lineWidth = 2; for (let y = BY; y < BAJO; y += 40) { c.beginPath(); c.moveTo(FIN, y); c.lineTo(W, y); c.stroke(); } for (let y = BY; y < BAJO; y += 80) { c.beginPath(); c.moveTo(FIN + 50, y); c.lineTo(FIN + 50, y + 40); c.moveTo(FIN + 25, y + 40); c.lineTo(FIN + 25, y + 80); c.moveTo(FIN + 75, y + 40); c.lineTo(FIN + 75, y + 80); c.stroke(); }
+  c.fillStyle = '#8c909b'; c.fillRect(FIN, BY - 6, 7, BAJO - BY + 6);
+  // carteles
+  const cartel = (txt, x, w) => { c.fillStyle = '#7a4a22'; c.fillRect(x + w / 2 - 4, 30, 8, BY - 30); rr(c, x, 8, w, 32, 6); rellena(c, deg(c, 8, 40, '#e0a868', '#b5793a')); c.font = "16px 'Segoe UI Black','Arial Black',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3a2210'; c.fillText(txt, x + w / 2, 25); };
+  cartel('PRODUCCIÓN', 8, 150); cartel('CÓDIGO SIN REVISAR', W - 232, 222);
+  return cv;
+}
+
+/* ---------------- ruta de repaso: taller, descanso y repaso final */
+function tallerDib(c) {   // hoja de código con cara y una llave inglesa
+  c.save(); c.rotate(-.06);
+  rr(c, -44, -124, 88, 114, 10); rellena(c, '#f6ecd0', 3);
+  rr(c, -44, -124, 88, 28, 10); rellena(c, '#8a5a2b', 3);
+  ojos(c, 0, -110, 5.5, { sp: 20 });
+  for (const [x, y, w, col] of [[-32, -84, 36, '#2f7fd8'], [-32, -70, 56, '#2f9e55'], [-22, -56, 40, '#e8a400'], [-22, -42, 50, '#d8262c'], [-32, -28, 28, '#2f7fd8']]) { rr(c, x, y, w, 7, 3.5); rellena(c, col, 1.5); }
+  c.restore();
+  c.save(); c.translate(26, -26); c.rotate(-.8);
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(50, 0); trazo(c, 15, '#aeb9c9');
+  c.beginPath(); c.arc(-6, 0, 15, -Math.PI + .8, Math.PI - .8); trazo(c, 13, '#c7d0dc');
+  c.restore();
+}
+function tazaDib(c) {   // taza con vapor que descansa
+  for (const x of [-16, 2, 20]) { c.beginPath(); c.moveTo(x - 2, -94); c.bezierCurveTo(x - 14, -104, x + 10, -112, x - 2, -126); trazo(c, 7, '#ffffff'); }
+  elip(c, 0, -10, 56, 11, 0, '#f6ecd0', 3);
+  c.beginPath(); c.arc(40, -54, 17, -1.2, 1.2); trazo(c, 12, '#e8734a');
+  c.beginPath(); c.moveTo(-40, -88); c.lineTo(40, -88); c.quadraticCurveTo(38, -16, 0, -14); c.quadraticCurveTo(-38, -16, -40, -88); c.closePath(); rellena(c, '#e8734a', 3);
+  elip(c, 0, -88, 40, 8, 0, '#7a4524', 3);
+  ojos(c, 0, -60, 6.5, { cierra: 1, sp: 24 }); boca(c, 0, -44, 16, 'feliz');
+  c.fillStyle = 'rgba(255,140,140,.55)'; circ(c, -23, -48, 5); c.fill(); circ(c, 23, -48, 5); c.fill();
+}
+function libretaDib(c) {   // libreta de repaso: lo que falló, ahora bien
+  rr(c, -46, -124, 92, 114, 9); rellena(c, '#2f7fd8', 3);
+  rr(c, -36, -118, 78, 102, 6); rellena(c, '#fffaf0', 2);
+  for (let y = -110; y < -20; y += 15) circ(c, -44, y, 4.5, '#d8dde8', 2);
+  c.beginPath(); c.moveTo(-24, -102); c.lineTo(-8, -86); c.moveTo(-8, -102); c.lineTo(-24, -86); trazo(c, 7, '#d8262c');
+  c.beginPath(); c.moveTo(6, -94); c.lineTo(14, -86); c.lineTo(30, -106); trazo(c, 8, '#2f9e55');
+  ojos(c, 3, -60, 6, { sp: 22 }); boca(c, 3, -40, 18, 'feliz');
+}
+
+/* ---------------- iconos para el HTML (cartas, fichas, menú) */
+function iconos() {
+  const im = {}, hazlo = (k, fn, w = 150, h = 140) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'); fn(c); im[k] = cv.toDataURL(); };
+  for (const k of Object.keys(NOMBRE_PIEZA)) hazlo(k, c => { c.translate(75, 134); c.scale(1.16, 1.16); pieza(c, k, .6, { id: 3 }); });
+  for (const k of ['errata', 'doble', 'texto', 'numero', 'undefined', 'mutante', 'pendiente', 'mitad']) hazlo(k, c => { c.translate(80, 128); c.scale(1.45, 1.45); bicho(c, { k, id: 2, paso: .3, esc: 1, emax: 1 }, .6); });
+  hazlo('jefe', c => { c.translate(92, 132); c.scale(.42, .42); jefeDib(c, { k: 'jefe', vida: 1, max: 1, id: 2 }, .6); });
+  hazlo('ctrlz', c => { c.translate(78, 120); c.scale(1.6, 1.6); carroDib(c, 0, false); });
+  hazlo('paquete', c => { c.translate(60, 60); paqueteDib(c, .4, 1.4); }, 120, 120);
+  hazlo('taller', c => { c.translate(75, 136); tallerDib(c); });
+  hazlo('descanso', c => { c.translate(75, 136); tazaDib(c); });
+  hazlo('repaso', c => { c.translate(75, 136); libretaDib(c); });
+  im.tablero = fondoTablero(1).toDataURL('image/jpeg', .85);
+  return im;
+}
+
+const IMG = iconos(); let FONDO = null;   // el fondo se pinta al tamaño exacto del canvas: copiarlo sin escalar es casi gratis
+document.documentElement.style.setProperty('--tablero', `url(${IMG.tablero})`); $('#ipaq').src = IMG.paquete;
+const en0 = (x, y, fn) => { cc.save(); cc.translate(x, y); fn(); cc.restore(); };
+const barra = (x, y, w, v, col) => { cc.fillStyle = 'rgba(8,12,24,.8)'; cc.fillRect(x - w / 2 - 1, y - 1, w + 2, 7); cc.fillStyle = col; cc.fillRect(x - w / 2, y, w * Math.max(0, v), 5); };
+const rotulo = (t, x, y, px, col, al = 'center') => { cc.font = `${px}px 'Segoe UI Black','Arial Black',sans-serif`; cc.textAlign = al; cc.lineJoin = 'round'; cc.lineWidth = px * .28; cc.strokeStyle = 'rgba(8,12,24,.85)'; cc.strokeText(t, x, y); cc.fillStyle = col; cc.fillText(t, x, y); };
+function dibuja() {
+  const g = G; cc.setTransform(esca, 0, 0, esca, 0, 0); cc.imageSmoothingQuality = 'high';
+  if (!FONDO || FONDO.width !== cv.width || FONDO.height !== cv.height) FONDO = fondoTablero(esca);
+  cc.setTransform(1, 0, 0, 1, 0, 0); cc.drawImage(FONDO, 0, 0); cc.setTransform(esca, 0, 0, esca, 0, 0); RES = Math.min(esca, 2);
+  for (const u of g.u) {   // alcance de check y await
+    if (u.k === 'check') { cc.fillStyle = 'rgba(130,240,170,.10)'; const a = Math.max(0, u.f - 1), b = Math.min(FILAS - 1, u.f + 1); cc.fillRect(cx(u.c), BY + a * CH, FIN - cx(u.c), (b - a + 1) * CH); }
+    if (u.k === 'await') { cc.fillStyle = 'rgba(170,120,255,.17)'; cc.fillRect(cx(u.c), BY + u.f * CH, FIN - cx(u.c), CH); }
+  }
+  if (g.cur.ver && g.estado === 'juego') { cc.strokeStyle = g.sel ? '#ffcd03' : 'rgba(255,255,255,.5)'; cc.lineWidth = 3; cc.strokeRect(BX + g.cur.c * CW + 2, BY + g.cur.f * CH + 2, CW - 4, CH - 4); }
+  for (let f = 0; f < FILAS; f++) {
+    const y = suelo(f);
+    if (g.carros[f]) en0(58, y + 4, () => carroDib(cc, g.t, false));
+    for (const u of g.u) if (u.f === f) {
+      const x = cx(u.c), m = PIEZAS[u.k].vida;
+      en0(x, y + 4, () => piezaC(cc, u.k, g.t, { id: u.c * 7 + u.f * 3 + 1, act: u.act, golpe: u.golpe, nace: u.nace, r: u.vida / m, reloj: u.k === 'filter' ? u.reloj : null }));
+      if (u.vida < m && m < 9000) barra(x, y + 12, 60, u.vida / m, u.vida / m > .4 ? '#59c97f' : '#ff8d3a');
+    }
+    if (g.cur.ver && g.sel && g.cur.f === f && g.estado === 'juego') { cc.globalAlpha = .5; en0(cx(g.cur.c), y + 4, () => pieza(cc, g.sel, g.t, { id: 1 })); cc.globalAlpha = 1; }
+    for (const e of g.e) if (e.k !== 'jefe' && e.f === f) bug(e, y);
+    if (f === 2 && g.jefe) bug(g.jefe, y + 8);
+    for (const p of g.p) if (p.f === f && p.x > p.sale) guisante(cc, p.x, y - 52);
+    for (const c of g.enMarcha) if (c.f === f) en0(c.x, y + 4, () => carroDib(cc, g.t, true));
+    for (const d of g.fx) if (d.muerto && d.f === f) { const a = Math.max(0, d.v / d.m); cc.globalAlpha = Math.min(1, a * 1.4); en0(d.x, (d.muerto.k === 'jefe' ? suelo(2) + 8 : y + 4) + (1 - a) * 10, () => { cc.rotate((1 - a) * (d.muerto.k === 'jefe' ? .25 : 1.1)); bicho(cc, d.muerto, g.t, 1); }); cc.globalAlpha = 1; }
+  }
+  for (const o of g.o) { en0(o.x, o.dest + 4, () => { elip(cc, 0, 0, 22, 5, 0); cc.fillStyle = 'rgba(0,0,0,.2)'; cc.fill(); }); cc.globalAlpha = o.v < 2 ? .6 + .4 * Math.sin(g.t * 14) ** 2 : 1; en0(o.x, o.y - 14 + Math.sin(g.t * 4 + o.x) * 2, () => paqueteDib(cc, g.t, .62)); cc.globalAlpha = 1; }
+  for (const f of g.fx) {
+    const a = Math.max(0, f.v / f.m); cc.globalAlpha = Math.min(1, a * 1.6);
+    if (f.muerto) { cc.globalAlpha = 1; continue; }
+    if (f.txt) rotulo(f.txt, Math.min(W - 90, Math.max(70, f.x)), f.y, f.x === W / 2 ? 46 : 22, f.col);
+    else if (f.onda) { const x = f.x + (FIN - f.x) * (1 - a), yc = BY + f.f * CH + CH / 2 - 8; cc.fillStyle = 'rgba(255,170,70,.25)'; cc.fillRect(f.x, yc - 22, x - f.x, 44); cc.lineCap = 'round'; for (let k = 0; k < 3; k++) { cc.beginPath(); cc.arc(x - k * 16, yc, 26 - k * 4, -1, 1); cc.lineWidth = 6; cc.strokeStyle = OUT; cc.stroke(); cc.lineWidth = 3; cc.strokeStyle = '#ffb347'; cc.stroke(); } }
+    else if (f.anillo) { cc.strokeStyle = '#7df0a0'; cc.lineWidth = 16 * a; cc.beginPath(); cc.arc(f.x, f.y, CW * 1.6 * (1 - a * .7), 0, 7); cc.stroke(); cc.strokeStyle = '#ffffff'; cc.lineWidth = 4 * a; cc.stroke(); }
+    else if (f.humo) { for (let k = 0; k < 5; k++) { const q = 1 - a; circ(cc, f.x + Math.cos(k * 1.3) * 26 * q, f.y + Math.sin(k * 1.3) * 16 * q - q * 20, 10 + q * 14); cc.fillStyle = 'rgba(235,235,240,.8)'; cc.fill(); } }
+    else { circ(cc, f.x, f.y, 4.5); cc.fillStyle = f.col; cc.fill(); }
+    cc.globalAlpha = 1;
+  }
+  // avance de la partida
+  const fin = g.m.olas.at(-1)[0], v = Math.min(1, g.t / fin); cc.fillStyle = 'rgba(8,12,24,.75)'; cc.fillRect(W - 342, H - 24, 226, 12); cc.fillStyle = '#ffcd03'; cc.fillRect(W - 340, H - 22, 222 * v, 8);
+  for (const [t] of g.m.olas) { cc.fillStyle = g.t >= t ? '#fff' : '#ff6b6b'; cc.fillRect(W - 340 + 222 * t / fin - 3, H - 28, 5, 18); }
+  if (g.jefe) { barra(600, H - 21, 400, g.jefe.vida / g.jefe.max, '#e2373b'); rotulo('TypeError', 386, H - 11, 19, '#fff', 'right'); }
+}
+function bug(e, y) {
+  const jefe = e.k === 'jefe'; e.oculto = e.k === 'undefined' && !(e.vis > 0) && !e.come; e.r = e.vida / e.max;
+  cc.globalAlpha = e.oculto ? .3 : 1; en0(e.x + (e.golpe ? 3 : 0), y + 4, () => bicho(cc, e, G.t, 1)); cc.globalAlpha = 1;
+  if (e.vida < e.max && !jefe) barra(e.x, y + 12, 54, e.vida / e.max, '#ff6b6b');
+  if (e.esc > 0) barra(e.x, y + 20, 54, e.esc / e.emax, '#f5d58a');
+}
+
+/* ---------------------------------------------------------------- bucle */
+let ult = 0, resto = 0;
+function bucle(t) {
+  requestAnimationFrame(bucle); const dt = Math.min(.1, (t - ult) / 1000); ult = t; if (!G) return;
+  try { resto += dt * G.vel; while (resto >= 1 / 60) { resto -= 1 / 60; if (G.estado === 'juego') paso(1 / 60); else { resto = 0; break; } } if (G) { dibuja(); pintaHud(); } } catch (er) { console.error(er); resto = 0; }
+}
+menu(); requestAnimationFrame(bucle);
+window.DC = { get G() { return G; }, get S() { return S; }, get TL() { return TL; }, abreBanco, taller, descanso, repasoFinal, siguiente, hecho, RUTA, BANCOS, TARJETAS, informeCSV, informeJSON, informeHTML, paso, pon, empieza, cierra, abreRevision, menu, dibuja, pintaHud, PIEZAS, BUGS, MISIONES, PREGUNTAS, coge, en, suelta, avisa, semilla(n) { rng = () => { n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; } };
+</script>
+</body>
+</html>
