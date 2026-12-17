@@ -317,6 +317,7 @@ textarea.inp{min-height:76px;resize:vertical}
 
 /* ---------- final */
 .evb{display:flex;flex-direction:column;gap:8px}
+.savebox{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;text-align:center}.savebox p{margin:0 0 8px;color:var(--mute);font-size:15px}
 .evr{background:var(--panel2);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
 .evh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;grid-column:1}
 .evh small{color:var(--mute)}.evn{font-family:var(--mono);color:var(--yellow)}
@@ -451,6 +452,36 @@ textarea.inp{min-height:76px;resize:vertical}
     return { ok: false, msg: extra || problem(c) || 'Eso no parece la salida de este paso. Mira el paso de arriba ☝️' };
   }
 
+  /* Chat: el TODO 2 del servidor no fija el texto con el que Servo muestra lo recibido
+     («El cliente dice: …» es solo el de la solución). Se aceptan otras redacciones:
+     cualquier línea de Servo que no sea de la plantilla ni un error. */
+  const CLIO_RX = /\[Cl\S{1,2}o\]/i;
+  const SRV_PEND = /\[Servo\][^\n]*PENDIENTE/i;
+  const NOT_MSG = /Esperando en el puerto|Conectad[oa] con|PENDIENTE|Conversaci\S{1,2}n terminada|ERROR|Exception|timed out|Servo dice|Respuesta enviada|Escuchando|Cliente conectado desde|Mi extremo|Fin\. Este servidor|Quiz Brick|Concursante|CORRECTO|acceso|Servo responde|Estado:|->|>\s*java\s|java(\.exe)?["']?\s|javaagent|Process finished|exit code/i;
+  function servoMsgs(t) {
+    if (RX.said.test(t)) { const m = t.match(RX.said); return [{ line: m[0].trim(), said: m[1].trim() }]; }
+    const ctx = /\[Servo\] Conectado con/i.test(t); // se ha pegado la salida de ChatServidor
+    const out = [];
+    for (const raw of String(t).split(/\r?\n/)) {
+      const l = raw.trim();
+      if (!l || CLIO_RX.test(l) || NOT_MSG.test(l)) continue;
+      const isSrv = /^\[Servo\]/i.test(l);
+      const body = l.replace(/^\[Servo\]\s*/i, ''), i = body.indexOf(':');
+      if (!ctx && !(isSrv && i >= 0)) continue; // línea suelta: exige «[Servo] lo que sea: mensaje»
+      out.push({ line: l, said: (i >= 0 ? body.slice(i + 1) : body).trim(), guess: true });
+    }
+    return out;
+  }
+  function hard(c) { for (const k of ['javaMissing', 'wrongDir', 'compileErr']) if (c[k]) return HINT[k]; return null; }
+  const SRV_SOCK = /\[Servo\] ERROR:[^\n]*SocketException/i;
+  function chatFail(t, c, extra) {
+    if (extra) return fail(c, extra);
+    if (CLIO_RX.test(t) && !/\[Servo\]/i.test(t)) return fail(c, 'Eso es la salida de Clío (terminal 2). Pega la de SERVO (terminal 1).');
+    if (SRV_PEND.test(t)) return fail(c, 'Tu servidor dice PENDIENTE: completa los TODO 1 y 2 del directo y guarda.');
+    const c2 = Object.assign({}, c); delete c2.pending; // el PENDIENTE que queda en Clío no es un error
+    return fail(c2);
+  }
+
   /* Cada comprobación devuelve {ok, msg?, warn?, data?, line?}. */
   const EXPECT = {
     listening(t, c) {
@@ -519,33 +550,46 @@ textarea.inp{min-height:76px;resize:vertical}
       return fail(c);
     },
     chatTpl(t, c) {
-      if (c.pending && /Servo/.test(t)) return fail(c, 'Tu servidor dice PENDIENTE: completa los TODO 1 y 2 del directo.');
+      // Lo esperado es el error de Servo; el PENDIENTE de Clío (plantilla sin tocar) es normal.
       if (c.sockexc || c.eof || c.readto) return { ok: true, line: lineOf(t, /SocketException|EOFException|timed out|escrito/i) };
-      return fail(c);
+      if (SRV_PEND.test(t)) return fail(c, 'Tu servidor dice PENDIENTE: completa los TODO 1 y 2 del directo y guarda.');
+      if (CLIO_RX.test(t) && !/\[Servo\]/i.test(t)) return fail(c, 'Eso es de Clío (plantilla sin tocar: su PENDIENTE es normal). Pega la última línea de SERVO (terminal 1).');
+      return chatFail(t, c);
     },
     chat21(t, c) {
-      if (c.said) {
-        const said = c.said[1].trim();
-        if (!said) return fail(c, 'Llega vacío. ¿Has enviado con writeUTF?');
-        return { ok: true, line: lineOf(t, RX.said), data: { said } };
-      }
-      if (/Servo dice/i.test(t)) return fail(c, 'Esa es la línea de Clío. Pega la de SERVO («El cliente dice: …»).');
-      return fail(c);
+      if (hard(c)) return fail(c);
+      const ms = servoMsgs(t), m = ms.find(x => x.said);
+      if (m) return { ok: true, line: m.line, data: { said: m.said } };
+      if (ms.length) return fail(c, 'Llega vacío. ¿Has enviado con writeUTF?');
+      if (/Servo dice/i.test(t)) return fail(c, 'Esa es la salida de Clío. Pega la línea de SERVO (terminal 1) donde muestra lo que le ha llegado.');
+      if (/\[Cl\S{1,2}o\][^\n]*PENDIENTE/i.test(t)) return fail(c, 'Clío dice PENDIENTE: completa los TODO 1 y 2 de ChatCliente y guarda.');
+      return chatFail(t, c);
     },
     readto(t, c) {
+      if (hard(c)) return fail(c);
       if (c.readto) return { ok: true, line: lineOf(t, RX.readto) };
-      if (c.said) return fail(c, 'Ha funcionado normal: ¿pusiste el readUTF ANTES del writeUTF en el servidor?');
-      return fail(c);
+      if (/Servo dice/i.test(t) || servoMsgs(t).length) return fail(c, 'Ha funcionado normal: ¿pusiste el readUTF ANTES del writeUTF en el servidor?');
+      // El primero que agota los 10 s cierra; al otro le llega ese cierre (EOF): mismo interbloqueo.
+      if (c.eof || SRV_SOCK.test(t)) return { ok: true, line: lineOf(t, /EOFException|SocketException/i), warn: 'El primero que se cansó (10 s) cerró, y al otro le llegó ese cierre: por eso aquí sale EOF. Es el mismo interbloqueo.' };
+      return chatFail(t, c);
     },
     empty(t, c) {
-      if (c.said && !c.said[1].trim()) return { ok: true, line: lineOf(t, RX.said) };
-      if (c.said) return fail(c, 'Servo ha recibido texto. ¿Cambiaste el writeUTF por writeInt(2026)?');
-      return fail(c);
+      if (hard(c)) return fail(c);
+      const ms = servoMsgs(t), e = ms.find(x => !x.said);
+      if (e) return { ok: true, line: e.line };
+      if (ms.length) return fail(c, `Servo ha recibido texto («${ms[0].said}»). ¿Cambiaste el writeUTF por writeInt(2026)?`);
+      // println(respuesta) a secas: la línea de lo recibido queda en blanco, pero Servo termina sin error.
+      if (/Conectado con/i.test(t) && /Conversaci\S{1,2}n terminada/i.test(t) && !problem(c) && !SRV_PEND.test(t)) return { ok: true, line: lineOf(t, /Conversaci\S{1,2}n terminada/i), warn: 'Servo terminó sin error y lo recibido sale en blanco: ¡eso es!' };
+      if (/Servo dice/i.test(t)) return fail(c, 'Eso es de Clío: ella no nota nada. Pega la salida de SERVO (terminal 1): ahí se ve qué le llegó.');
+      return chatFail(t, c);
     },
     eof(t, c) {
+      if (hard(c)) return fail(c);
       if (c.eof) return { ok: true, line: lineOf(t, RX.eof) };
-      if (c.said) return fail(c, 'Servo ha recibido la respuesta: ¿comentaste el writeUTF del cliente?');
-      return fail(c);
+      if (SRV_SOCK.test(t)) return { ok: true, line: lineOf(t, SRV_SOCK), warn: 'En Windows a veces sale SocketException en vez de EOFException: es el mismo caso (Clío cerró sin enviar).' };
+      if (servoMsgs(t).length) return fail(c, 'Servo ha recibido la respuesta: ¿comentaste el writeUTF del cliente?');
+      if (/Servo dice/i.test(t)) return fail(c, 'Eso es de Clío. Pega la última línea de SERVO (terminal 1).');
+      return chatFail(t, c);
     },
     r22(t, c, ctx) {
       const lvl = (ctx && ctx.level) || 0;
@@ -1518,8 +1562,10 @@ const SOS = [
         <input class="inp nm" maxlength="30" placeholder="Tu nombre">
         <input class="inp pr" maxlength="30" placeholder="Tu pareja (opcional)">
         <button class="btn go st" disabled>¡A jugar! ▶</button>`}
+        <button class="btn ghost ld">📂 Cargar copia de mi partida</button>
         <div class="honest"><span>☕ <b>Java se ejecuta en TU terminal.</b> El juego no ejecuta Java: solo comprueba lo que pegas.</span><span>🎮 Lo marcado como SIMULACIÓN es un dibujo de lo que pasa en la red.</span><span>📝 Formativo: no cuenta para nota · datos e IP ficticios.</span></div>
       </div></section>`;
+    $('.ld').onclick = pickSave;
     if (prev && prev.name) {
       $('.cont').onclick = () => { S = prev; hud(); renderMap(); };
       $('.new').onclick = () => confirmBox(`¿Empezar de cero? Se borrará la partida de <b>${esc(prev.name)}</b> en este PC.`, 'Sí, empezar de cero', () => { localStorage.removeItem(KEY); renderStart(); });
@@ -1649,6 +1695,34 @@ const SOS = [
     if (S.ticket.a || S.ticket.b) L.push('', 'Ticket de salida:', '  ' + (S.ticket.a || '—'), '  PSP03: ' + (S.ticket.b || '—'));
     return L.join('\r\n');
   }
+  /* Copia de seguridad de la partida: sirve para cambiar de PC o de navegador, o si se borran sus datos. */
+  const BACKUP_APP = 'connect-brick-psp02';
+  function downloadSave() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: BACKUP_APP, saved: new Date().toISOString(), S })], { type: 'application/json' }));
+    a.download = 'PSP02_partida_' + (S.name || 'alumno').replace(/[^\wáéíóúñü-]+/gi, '_') + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('💾 Copia descargada: guárdala en tu carpeta o en un pendrive');
+  }
+  function pickSave() {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.hidden = true;
+    document.body.appendChild(inp);
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        let p = null;
+        try { const j = JSON.parse(String(rd.result).replace(/^﻿/, '')); if (j && j.app === BACKUP_APP && j.S && j.S.name && j.S.done) p = j.S; } catch (e) { /* no es una copia */ }
+        if (!p) { toast('Ese archivo no es una copia de Connect Brick (PSP02_partida_….json)'); return; }
+        const use = () => { S = Object.assign(blank(p.name, p.pair), p); save(); hud(); renderMap(); toast(`📂 Partida de ${esc(S.name)} recuperada`); };
+        const prev = load();
+        if (prev && prev.name) confirmBox(`¿Cambiar la partida de <b>${esc(prev.name)}</b> (${prev.pts} 🧱) por la copia de <b>${esc(p.name)}</b> (${p.pts} 🧱)?`, 'Sí, cargar la copia', use);
+        else use();
+      };
+      rd.readAsText(f);
+    };
+    inp.click();
+  }
   function downloadEv() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + evText()], { type: 'text/plain;charset=utf-8' }));
@@ -1663,7 +1737,8 @@ const SOS = [
   function openBag() {
     const rows = EVROWS.map(r => `<div class="evr"><div class="evh"><b>${r[0]}</b><small>${esc(r[1])}</small></div><div class="evl">${r[2].map(evLine).join('')}</div></div>`).join('');
     modal(`<h2>🎒 Mis evidencias</h2><p class="lab">${esc(S.name)} · ${S.pts} 🧱 · ${S.badges.join(' ') || 'sin insignias aún'}</p><div class="evb">${rows}</div>
-      <div class="prow"><button class="btn dl">⬇️ Descargar (.txt)</button><button class="btn ghost cpy">📋 Copiar</button></div>`, m => { $('.dl', m).onclick = downloadEv; $('.cpy', m).onclick = copyEv; }, 'wide');
+      <div class="prow"><button class="btn dl">⬇️ Descargar (.txt)</button><button class="btn ghost cpy">📋 Copiar</button></div>
+      <div class="savebox"><p>💾 <b>Copia de tu partida.</b> Descárgala al terminar la clase: si cambias de PC o de navegador, la cargas al empezar y sigues donde lo dejaste.</p><button class="btn ghost sv">💾 Guardar copia de la partida</button></div>`, m => { $('.dl', m).onclick = downloadEv; $('.cpy', m).onclick = copyEv; $('.sv', m).onclick = downloadSave; }, 'wide');
   }
   function openPin() {
     modal(`<h2>🔒 Panel del profe</h2><input class="inp pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><div class="prow"><button class="btn go ok">Entrar</button></div>`, m => {
